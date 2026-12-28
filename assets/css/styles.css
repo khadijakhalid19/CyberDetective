@@ -217,6 +217,7 @@ code, pre, .mono { font-family: var(--font-mono); }
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-card);
+  scroll-margin-top: 84px;
 }
 .panel-card h3 { margin: 0 0 10px; font-size: 17px; }
 .panel-card h4 { margin: 14px 0 8px; font-size: 14.5px; color: var(--cyan); }

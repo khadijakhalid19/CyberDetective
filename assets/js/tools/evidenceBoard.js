@@ -44,7 +44,7 @@ function initBoardState(caseData, caseState) {
 }
 
 export function renderEvidenceBoard(container, { caseData, caseState, onStateChange }) {
-  const board = initBoardState(caseData, caseState);
+  let board = initBoardState(caseData, caseState);
   const allNodes = caseData.boardConfig.availableNodes || [];
   const nodeMap = new Map(allNodes.map((n) => [n.id, n]));
   const evMap = new Map(caseData.evidence.map((e) => [e.id, e]));
@@ -268,8 +268,10 @@ export function renderEvidenceBoard(container, { caseData, caseState, onStateCha
 
     container.querySelector("#btn-reset-board")?.addEventListener("click", () => {
       caseState.boardState = null;
-      initBoardState(caseData, caseState);
-      selectedNodeId = caseState.boardState.activeNodeIds[0] || null;
+      board = initBoardState(caseData, caseState);
+      selectedNodeId = board.activeNodeIds[0] || null;
+      connectFromId = "";
+      connectToId = "";
       onStateChange();
       render();
     });

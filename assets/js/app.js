@@ -507,7 +507,8 @@ class CyberDetectiveApp {
         const cid = btn.dataset.resetCase;
         if (window.confirm(`Reset all saved notes, timeline, board links, and score for ${cid.toUpperCase()}?`)) {
           this.appState = resetCaseProgress(this.appState, cid);
-          this.renderDashboardView();
+          this.persist();
+          this.render();
         }
       });
     });

@@ -490,7 +490,11 @@ export function renderCaseSubmission(container, { caseData, caseState, appState,
     container.querySelector("#btn-print-report")?.addEventListener("click", () => {
       showReportPreview = true;
       render();
-      setTimeout(() => window.print(), 150);
+      container.querySelector("#printable-report-sheet")?.scrollIntoView({ behavior: "auto", block: "start" });
+    });
+
+    container.querySelector("#btn-trigger-window-print")?.addEventListener("click", () => {
+      window.print();
     });
 
     container.querySelector("#btn-close-report-preview")?.addEventListener("click", () => {
@@ -582,8 +586,11 @@ function renderReportPreviewModal(report) {
   return `
     <section class="panel-card printable-report-sheet" id="printable-report-sheet">
       <div class="meta-card-head no-print">
-        <h3>Print / PDF Report View</h3>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-close-report-preview">Close Print Preview</button>
+        <h3>Print / PDF Report Preview</h3>
+        <div class="detail-actions">
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-trigger-window-print">Print Now / Save as PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-close-report-preview">Close Print Preview</button>
+        </div>
       </div>
       <div class="print-body">
         <h2>CyberDetective Investigation Report — Case ${escapeHtml(report.caseNumber)}: ${escapeHtml(report.caseTitle)}</h2>
