@@ -1,0 +1,569 @@
+{
+  "id": "case-06",
+  "number": "06",
+  "title": "The Data Leak",
+  "subtitle": "Resisting Confirmation Bias: Departing Employee vs. Misconfigured Permissions",
+  "isTutorial": false,
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 25,
+  "organization": {
+    "name": "Pearl Financial Advisory",
+    "domain": "pearl-advisory.example",
+    "sector": "Financial Advisory (Fictional)",
+    "fictionalNotice": "All client codes, staff names, and cloud folders are synthetic training data."
+  },
+  "timezone": "UTC",
+  "timezoneOffset": "+00:00",
+  "incidentDate": "2026-12-01",
+  "summary": "A confidential Tier-1 client summary surfaced externally; management suspects a departing analyst, but permission and cloud logs reveal a different story.",
+  "briefing": "On 1 December 2026 at 14:05 UTC, Pearl Financial Advisory's security monitor detected excerpts of Client_Portfolio_Tier1.csv on an external paste notice. Because Junior Analyst Dana Aziz (d.aziz) submitted her resignation earlier that week and exported a CSV from the CRM that morning, leadership immediately suspected malicious insider exfiltration. Test that hypothesis rigorously against access permission records, cloud-sync file uploads, network download logs, and email context.",
+  "learningTopics": [
+    "Insider Risk Triage",
+    "Access Permission Audits",
+    "Confirmation Bias Prevention",
+    "Multi-Source Data Correlation"
+  ],
+  "objectives": [
+    {
+      "id": "obj-06-1",
+      "text": "Verify exactly which file Dana Aziz exported from CRM-APP-01 at 09:15 UTC.",
+      "relatedEvidenceIds": [
+        "EV-06-01"
+      ]
+    },
+    {
+      "id": "obj-06-2",
+      "text": "Inspect Share_External_Audit access permissions and identify stale external contractor access.",
+      "relatedEvidenceIds": [
+        "EV-06-04"
+      ]
+    },
+    {
+      "id": "obj-06-3",
+      "text": "Correlate h.nasser's 10:42 folder misplacement with ext_auditor_04's 11:09 external download.",
+      "relatedEvidenceIds": [
+        "EV-06-02",
+        "EV-06-03"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-06-DANA",
+      "name": "Dana Aziz",
+      "role": "Departing Financial Analyst",
+      "account": "d.aziz",
+      "device": "ADV-WS-19",
+      "department": "Client Analytics",
+      "background": "Gave two weeks' notice on 29 Nov 2026; flagged by leadership due to morning CRM export.",
+      "alibiOrContext": "Exported only an anonymized empty template for her replacement handover."
+    },
+    {
+      "id": "SUS-06-HASSAN",
+      "name": "Hassan Nasser",
+      "role": "Senior Advisory Manager",
+      "account": "h.nasser",
+      "device": "ADV-LAP-03",
+      "department": "Private Advisory",
+      "background": "Authorized owner of Client_Portfolio_Tier1.csv.",
+      "alibiOrContext": "Accidentally saved the live Tier-1 CSV into Share_External_Audit instead of Share_Internal_Review."
+    },
+    {
+      "id": "SUS-06-EXT",
+      "name": "Stale External Account (ext_auditor_04)",
+      "role": "Former Q3 External Audit Contractor",
+      "account": "ext_auditor_04",
+      "device": "External IP 192.0.2.118",
+      "department": "Third-Party Audit Firm (Engagement Ended Aug 2026)",
+      "background": "Retained Read/Download permissions on Share_External_Audit due to missed offboarding.",
+      "alibiOrContext": "Downloaded Client_Portfolio_Tier1.csv 27 minutes after it appeared in the shared folder."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-06-01",
+      "name": "CRM Export Audit Log (d.aziz)",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-12-01T14:25:00+00:00",
+      "source": "CRM-APP-01 Export Audit",
+      "description": "Detailed record of Dana Aziz's 09:15 UTC CSV export.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-01T09:15:30+00:00 | User: d.aziz | File: Portfolio_Template_Sample.csv | Rows: 1 (Synthetic Placeholder) | SHA-256: 692fc0d02e2a959cfc75a7def769e5189e66e88035cc5b12a2fb8af4eacab5a5\nPermission Check: d.aziz does NOT hold access rights to Client_Portfolio_Tier1.csv.",
+      "sampleFile": {
+        "filename": "Portfolio_Template_Sample.csv",
+        "path": "data/evidence/case-06/Portfolio_Template_Sample.csv",
+        "sha256": "692fc0d02e2a959cfc75a7def769e5189e66e88035cc5b12a2fb8af4eacab5a5",
+        "sizeBytes": 87
+      },
+      "relevance": "key",
+      "relevanceNote": "Exonerates Dana Aziz — she lacked access to Tier-1 records and exported only a placeholder handover template."
+    },
+    {
+      "id": "EV-06-02",
+      "name": "Cloud-Sync Folder Activity Log (CLOUD-SYNC-01)",
+      "type": "file_access_record",
+      "categoryLabel": "Cloud File Log",
+      "acquiredAt": "2026-12-01T14:30:00+00:00",
+      "source": "CLOUD-SYNC-01 Audit Stream",
+      "description": "Upload record showing Client_Portfolio_Tier1.csv saved to Share_External_Audit.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-01T10:42:18+00:00 | UPLOAD | User: h.nasser | Folder: /Share_External_Audit/ | File: Client_Portfolio_Tier1.csv | SHA-256: fa6b1615fd9ea1e6455319e8800b170afc222f3e3dfe8e149edb520a5aefb41f\nNote: Adjacent folder in sync client UI is named /Share_Internal_Review/.",
+      "sampleFile": {
+        "filename": "Client_Portfolio_Tier1.csv",
+        "path": "data/evidence/case-06/Client_Portfolio_Tier1.csv",
+        "sha256": "fa6b1615fd9ea1e6455319e8800b170afc222f3e3dfe8e149edb520a5aefb41f",
+        "sizeBytes": 170
+      },
+      "relevance": "key",
+      "relevanceNote": "Shows how the live confidential CSV entered an externally shared folder via accidental misplacement."
+    },
+    {
+      "id": "EV-06-03",
+      "name": "Network & Cloud External Download Summary",
+      "type": "network_summary",
+      "categoryLabel": "Network Summary",
+      "acquiredAt": "2026-12-01T14:35:00+00:00",
+      "source": "CLOUD-SYNC-01 Gateway Logs",
+      "description": "External HTTPS download of Client_Portfolio_Tier1.csv from Share_External_Audit.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-01T11:09:41+00:00 | HTTPS GET 200 | Account: ext_auditor_04 | Source IP: 192.0.2.118 | File: /Share_External_Audit/Client_Portfolio_Tier1.csv\nNo other external downloads of this file occurred before the 14:05 paste alert.",
+      "relevance": "key",
+      "relevanceNote": "Directly links stale external contractor account ext_auditor_04 to downloading the misplaced file."
+    },
+    {
+      "id": "EV-06-04",
+      "name": "Access Permission Matrix (CLOUD-SYNC-01)",
+      "type": "access_permission",
+      "categoryLabel": "Access Permissions",
+      "acquiredAt": "2026-12-01T14:40:00+00:00",
+      "source": "Identity & Access Governance Export",
+      "description": "Current ACL entries for Share_External_Audit and Share_Internal_Review.",
+      "integrityStatus": "Verified",
+      "content": "Folder: /Share_Internal_Review/ -> Advisory_Managers (RW); d.aziz (No Access)\nFolder: /Share_External_Audit/ -> Advisory_Managers (RW); ext_auditor_04 (Read/Download — LAST REVIEWED: 2026-06-15; Q3 Audit Closed: 2026-08-31)\nFinding: ext_auditor_04's external access was never revoked during Q3 audit offboarding.",
+      "relevance": "key",
+      "relevanceNote": "Reveals the root governance failure: stale over-privileged contractor access combined with similar folder naming."
+    },
+    {
+      "id": "EV-06-05",
+      "name": "Incident Alert & Manager Statement",
+      "type": "witness_statement",
+      "categoryLabel": "Witness Statement",
+      "acquiredAt": "2026-12-01T15:00:00+00:00",
+      "source": "Security Desk Interview",
+      "description": "Statements from Hassan Nasser and Security Operations.",
+      "integrityStatus": "Documented",
+      "content": "[Hassan Nasser]: 'I was preparing for the 11:00 review call and dragged Client_Portfolio_Tier1.csv into Share_External_Audit by mistake because both folders start with Share_. I had no idea an external auditor still had access!'\n[SOC Note]: 'We cannot confirm from cloud logs whether the original auditor himself used ext_auditor_04 or whether that stale contractor account was itself compromised by a third party.'",
+      "relevance": "key",
+      "relevanceNote": "Documents accidental misplacement and highlights the key attribution uncertainty around ext_auditor_04."
+    },
+    {
+      "id": "EV-06-06",
+      "name": "HR Resignation Notice (d.aziz)",
+      "type": "document",
+      "categoryLabel": "HR Record",
+      "acquiredAt": "2026-12-01T14:15:00+00:00",
+      "source": "HR Case Attachment",
+      "description": "Standard two-week resignation email from Dana Aziz dated 29 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "Standard voluntary resignation notice; confirms handover checklist includes creating an anonymized CRM template.",
+      "relevance": "distractor",
+      "relevanceNote": "Triggered management's confirmation bias, yet actually corroborates Dana's benign handover work."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-06-01",
+        "timestamp": "2026-12-01T09:15:30+00:00",
+        "user": "d.aziz",
+        "device": "CRM-APP-01",
+        "eventType": "File Export",
+        "outcome": "Success",
+        "details": "Exported anonymized handover template Portfolio_Template_Sample.csv (98 bytes, non-sensitive).",
+        "sourceEvidenceId": "EV-06-01"
+      },
+      {
+        "id": "LOG-06-02",
+        "timestamp": "2026-12-01T10:42:18+00:00",
+        "user": "h.nasser",
+        "device": "CLOUD-SYNC-01",
+        "eventType": "File Upload",
+        "outcome": "Success",
+        "details": "Saved live Client_Portfolio_Tier1.csv into Share_External_Audit instead of Share_Internal_Review.",
+        "sourceEvidenceId": "EV-06-02"
+      },
+      {
+        "id": "LOG-06-03",
+        "timestamp": "2026-12-01T11:09:41+00:00",
+        "user": "ext_auditor_04",
+        "device": "CLOUD-SYNC-01",
+        "eventType": "HTTPS Download",
+        "outcome": "Success",
+        "details": "Downloaded Client_Portfolio_Tier1.csv from Share_External_Audit via external IP 192.0.2.118 (stale audit permission never revoked after Aug 2026).",
+        "sourceEvidenceId": "EV-06-03"
+      },
+      {
+        "id": "LOG-06-04",
+        "timestamp": "2026-12-01T14:05:00+00:00",
+        "user": "sec_monitor",
+        "device": "TI-ALERT-01",
+        "eventType": "Leak Alert",
+        "outcome": "Warning",
+        "details": "Threat-intel monitor spotted Client_Portfolio_Tier1.csv excerpt on an external text paste site.",
+        "sourceEvidenceId": "EV-06-05"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-06-01",
+        "sourceEvidenceId": "EV-06-02",
+        "filename": "Client_Portfolio_Tier1.csv",
+        "originalMetadata": {
+          "fileType": "Comma-Separated Values (.csv)",
+          "fileSizeBytes": 170,
+          "createdAt": "2026-12-01T10:35:00+00:00",
+          "modifiedAt": "2026-12-01T10:42:18+00:00",
+          "sourceLocation": "CLOUD-SYNC-01:/Share_External_Audit/Client_Portfolio_Tier1.csv",
+          "author": "Hassan Nasser (h.nasser)",
+          "lastModifiedBy": "Hassan Nasser (h.nasser)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Cloud storage forensic snapshot",
+          "analystObservation": "Hash differs completely from Dana Aziz's Portfolio_Template_Sample.csv.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [],
+    "sampleFiles": [
+      {
+        "id": "FILE-06-01",
+        "label": "Leaked Tier-1 Dataset: Client_Portfolio_Tier1.csv",
+        "filename": "Client_Portfolio_Tier1.csv",
+        "path": "data/evidence/case-06/Client_Portfolio_Tier1.csv",
+        "sourceEvidenceId": "EV-06-02",
+        "expectedSha256": "fa6b1615fd9ea1e6455319e8800b170afc222f3e3dfe8e149edb520a5aefb41f",
+        "sizeBytes": 170,
+        "description": "Synthetic Tier-1 portfolio file saved into Share_External_Audit."
+      },
+      {
+        "id": "FILE-06-02",
+        "label": "Dana's Handover Template: Portfolio_Template_Sample.csv",
+        "filename": "Portfolio_Template_Sample.csv",
+        "path": "data/evidence/case-06/Portfolio_Template_Sample.csv",
+        "sourceEvidenceId": "EV-06-01",
+        "expectedSha256": "692fc0d02e2a959cfc75a7def769e5189e66e88035cc5b12a2fb8af4eacab5a5",
+        "sizeBytes": 87,
+        "description": "Non-sensitive single-row placeholder CSV exported by Dana Aziz."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-06-A",
+        "evidenceId": "EV-06-02",
+        "itemDescription": "CLOUD-SYNC-01 Audit Logs, ACL Snapshot & CSV Samples",
+        "hasCustodyGap": false,
+        "gapExplanation": "Complete verified custody trail.",
+        "entries": [
+          {
+            "timestamp": "2026-12-01T14:30:00+00:00",
+            "action": "Exported & Hashed",
+            "fromCustodian": "CLOUD-SYNC-01 API Audit",
+            "toCustodian": "Analyst L. Al-Dosari",
+            "location": "Pearl Advisory SOC",
+            "sealOrHash": "fa6b1615fd9ea1e6...",
+            "notes": "Read-only export verified."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-06-01",
+      "timestamp": "2026-12-01T09:15:30+00:00",
+      "label": "Dana Aziz exports anonymized Portfolio_Template_Sample.csv",
+      "sourceEvidenceId": "EV-06-01",
+      "isKeyEvent": false,
+      "explanation": "Benign handover export unrelated to the Tier-1 leak."
+    },
+    {
+      "id": "TL-06-02",
+      "timestamp": "2026-12-01T10:42:18+00:00",
+      "label": "Hassan Nasser mistakenly uploads Client_Portfolio_Tier1.csv to Share_External_Audit",
+      "sourceEvidenceId": "EV-06-02",
+      "isKeyEvent": true,
+      "explanation": "Accidental file misplacement into an externally shared folder."
+    },
+    {
+      "id": "TL-06-03",
+      "timestamp": "2026-12-01T11:09:41+00:00",
+      "label": "Stale account ext_auditor_04 downloads Client_Portfolio_Tier1.csv from 192.0.2.118",
+      "sourceEvidenceId": "EV-06-03",
+      "isKeyEvent": true,
+      "explanation": "Unauthorized external retrieval enabled by unrevoked permissions."
+    },
+    {
+      "id": "TL-06-04",
+      "timestamp": "2026-12-01T14:05:00+00:00",
+      "label": "Security monitor detects Tier-1 portfolio excerpt on external paste site",
+      "sourceEvidenceId": "EV-06-05",
+      "isKeyEvent": true,
+      "explanation": "Discovery of external exposure."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-06-HASSAN",
+        "label": "Hassan Nasser (h.nasser)",
+        "type": "suspect",
+        "evidenceId": "EV-06-02",
+        "x": 110,
+        "y": 100
+      },
+      {
+        "id": "N-06-FOLDER",
+        "label": "Share_External_Audit (Stale ACL)",
+        "type": "device",
+        "evidenceId": "EV-06-04",
+        "x": 380,
+        "y": 100
+      },
+      {
+        "id": "N-06-FILE",
+        "label": "Client_Portfolio_Tier1.csv",
+        "type": "document",
+        "evidenceId": "EV-06-02",
+        "x": 380,
+        "y": 280
+      },
+      {
+        "id": "N-06-EXT",
+        "label": "ext_auditor_04 (192.0.2.118)",
+        "type": "suspect",
+        "evidenceId": "EV-06-03",
+        "x": 650,
+        "y": 100
+      },
+      {
+        "id": "N-06-DANA",
+        "label": "Dana Aziz (Cleared — Template Only)",
+        "type": "suspect",
+        "evidenceId": "EV-06-01",
+        "x": 110,
+        "y": 280
+      }
+    ],
+    "starterNodeIds": [
+      "N-06-FOLDER",
+      "N-06-FILE",
+      "N-06-DANA"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-06-HASSAN",
+        "to": "N-06-FOLDER",
+        "description": "Mistakenly uploaded Tier-1 CSV to Share_External_Audit"
+      },
+      {
+        "from": "N-06-FOLDER",
+        "to": "N-06-FILE",
+        "description": "Exposed Tier-1 CSV due to unrevoked contractor ACL"
+      },
+      {
+        "from": "N-06-EXT",
+        "to": "N-06-FOLDER",
+        "description": "Downloaded Tier-1 CSV via stale ext_auditor_04 permission"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Verify Dana's Export Before Assuming Guilt",
+      "text": "Compare EV-06-01 (Portfolio_Template_Sample.csv) with EV-06-02 (Client_Portfolio_Tier1.csv) and check Dana's ACL in EV-06-04."
+    },
+    {
+      "level": 2,
+      "title": "Audit Folder Permissions",
+      "text": "EV-06-04 reveals who still had Read/Download access to Share_External_Audit three months after the Q3 audit closed."
+    },
+    {
+      "level": 3,
+      "title": "Assess Account Attribution Uncertainty",
+      "text": "Read the SOC note in EV-06-05: do logs prove whether the former auditor personally leaked the file or if their stale account was compromised?"
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "What caused the exposure of Client_Portfolio_Tier1.csv?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Departing analyst Dana Aziz stole the Tier-1 dataset during her resignation notice period."
+        },
+        {
+          "id": "b",
+          "text": "Senior Manager Hassan Nasser accidentally uploaded Client_Portfolio_Tier1.csv into Share_External_Audit, where stale unrevoked contractor account ext_auditor_04 downloaded it 27 minutes later."
+        },
+        {
+          "id": "c",
+          "text": "CRM-APP-01 was breached externally via SQL injection."
+        },
+        {
+          "id": "d",
+          "text": "No confidential data was actually downloaded externally."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "Why is blaming Dana Aziz a classic forensic error in this scenario?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because resigning employees never pose insider risk."
+        },
+        {
+          "id": "b",
+          "text": "Focusing on Dana's resignation reflects confirmation bias; technical ACLs and file logs prove she lacked access to Tier-1 data and only exported an anonymized handover template."
+        },
+        {
+          "id": "c",
+          "text": "Because CSV files cannot be hashed or traced."
+        },
+        {
+          "id": "d",
+          "text": "Because Hassan Nasser's upload happened before Dana's export."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the available evidence sufficient to prove whether the former auditor personally posted the data online?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — the ext_auditor_04 login conclusively proves the individual auditor posted the paste."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — the exposure path (misplaced file + stale ACL + ext_auditor_04 download) is clearly proven, but logs cannot determine whether the former auditor personally acted or whether that stale account was compromised."
+        },
+        {
+          "id": "none",
+          "text": "No — the exposure path cannot be determined from the logs."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties supported by the case file:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Whether ext_auditor_04 was operated by the former contractor personally or by an unauthorized third party using compromised credentials."
+        },
+        {
+          "id": "u2",
+          "text": "Whether anyone else viewed the external paste before it was reported at 14:05 UTC."
+        },
+        {
+          "id": "u3",
+          "text": "Whether Dana Aziz exported Portfolio_Template_Sample.csv or Client_Portfolio_Tier1.csv."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the highest-priority defensive remediations:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Immediately revoke ext_auditor_04 and implement time-bound expiration + quarterly access reviews for all external guest accounts."
+        },
+        {
+          "id": "d2",
+          "text": "Apply DLP sensitivity labels that block confidential Tier-1 files from syncing to external folders."
+        },
+        {
+          "id": "d3",
+          "text": "Clearly separate internal and external collaboration portals/naming to prevent accidental drag-and-drop misplacement."
+        },
+        {
+          "id": "d4",
+          "text": "Terminate Dana Aziz's employment immediately based on her CRM template export."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-06-01",
+      "EV-06-02",
+      "EV-06-03",
+      "EV-06-04",
+      "EV-06-05"
+    ],
+    "distractorEvidenceIds": [
+      "EV-06-06"
+    ],
+    "expectedTimelineOrder": [
+      "TL-06-02",
+      "TL-06-03",
+      "TL-06-04"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-06-HASSAN",
+        "N-06-FOLDER"
+      ],
+      [
+        "N-06-FOLDER",
+        "N-06-FILE"
+      ],
+      [
+        "N-06-EXT",
+        "N-06-FOLDER"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Accidental Misplacement Combined With Stale Third-Party Permissions (Departing Employee Cleared)",
+    "walkthrough": [
+      "CRM logs (EV-06-01) and ACLs (EV-06-04) immediately exonerate departing employee Dana Aziz: she had no access to Tier-1 records and exported only a 1-row placeholder template.",
+      "Cloud-sync logs (EV-06-02) show Senior Manager Hassan Nasser accidentally saved Client_Portfolio_Tier1.csv into Share_External_Audit at 10:42:18 UTC.",
+      "Access records (EV-06-04) reveal stale contractor account ext_auditor_04 retained Read/Download permissions three months after the Q3 audit ended, downloading the file at 11:09:41 UTC from 192.0.2.118.",
+      "Investigators must still note uncertainty over whether the former auditor personally acted or whether the stale external account was compromised."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Malicious departing insider (Dana Aziz) — disproved by access controls and file hash comparison.",
+      "Compromised stale contractor account vs malicious former contractor — both remain plausible pending third-party audit firm inquiry."
+    ],
+    "evidenceLimitations": [
+      "Logs confirm account ext_auditor_04 downloaded the file, not who controlled the external endpoint 192.0.2.118."
+    ],
+    "learningRecommendations": [
+      "Test every initial management theory against technical logs to avoid confirmation bias.",
+      "Third-party offboarding and stale permissions are among the most common real-world data leak root causes."
+    ]
+  }
+}

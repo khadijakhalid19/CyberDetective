@@ -1,0 +1,19 @@
+Return-Path: <bounce@payroll-verify-crescent.example>
+Received: from mail-relay09.payroll-verify-crescent.example (198.51.100.44)
+    by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 09:14:08 +0000
+Authentication-Results: mx1.crescent-health.example;
+    spf=fail (sender IP 198.51.100.44 not authorized for crescent-health.example) smtp.mailfrom=payroll-verify-crescent.example;
+    dkim=none;
+    dmarc=fail (p=NONE) header.from=crescent-health.example
+From: "Samir Khoury (CFO)" <s.khoury@crescent-health.example>
+To: Layla Hassan <l.hassan@crescent-health.example>
+Reply-To: payroll-desk@payroll-verify-crescent.example
+Date: Tue, 17 Nov 2026 09:14:02 +0000
+Subject: URGENT: Mandatory Payroll Portal Re-Verification Before 10:00 UTC
+Message-ID: <99412.urgent@mail-relay09.payroll-verify-crescent.example>
+
+Hi Layla,
+Please sign in immediately to verify November clinic payroll disbursements at:
+https://portal.payroll-verify-crescent.example/login
+Failure to confirm before 10:00 UTC will delay staff salaries.
+- Samir Khoury, CFO

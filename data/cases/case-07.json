@@ -1,0 +1,616 @@
+{
+  "id": "case-07",
+  "number": "07",
+  "title": "Locked Down",
+  "subtitle": "Defensive Ransomware Incident Investigation, Preservation & Recovery",
+  "isTutorial": false,
+  "difficulty": "Advanced",
+  "estimatedMinutes": 25,
+  "organization": {
+    "name": "Red Sea Manufacturing Corp",
+    "domain": "redsea-mfg.example",
+    "sector": "Industrial Manufacturing (Fictional)",
+    "fictionalNotice": "Strictly defensive educational simulation. Contains zero malware or destructive functionality."
+  },
+  "timezone": "UTC+03:00",
+  "timezoneOffset": "+03:00",
+  "incidentDate": "2026-12-05",
+  "summary": "A simulated ransomware event locked production file shares on MFG-FILE-01; reconstruct the intrusion chain, protect volatile evidence, and prioritize safe recovery.",
+  "briefing": "At 06:18 UTC+03:00 on 5 December 2026, plant operators at Red Sea Manufacturing Corp discovered that files on MFG-FILE-01 bore a '.locked_sim' extension alongside a simulated ransom notice (README_RECOVERY_SIM.txt). A panicked IT technician proposes immediately formatting MFG-FILE-01 and restoring from the online NAS backup. Stop and investigate defensively! Reconstruct the initial entry vector, lateral movement, backup impact, evidence preservation requirements, and safe containment/recovery priorities.",
+  "learningTopics": [
+    "Defensive Ransomware Investigation",
+    "Volatile Evidence Preservation",
+    "Containment & Eradication Order",
+    "Offline Backup Integrity & Recovery"
+  ],
+  "objectives": [
+    {
+      "id": "obj-07-1",
+      "text": "Trace initial entry and privilege escalation across VPN-EDGE-01, FW-CORE-01, and MFG-FILE-01.",
+      "relatedEvidenceIds": [
+        "EV-07-01",
+        "EV-07-02"
+      ]
+    },
+    {
+      "id": "obj-07-2",
+      "text": "Differentiate compromised online backup BKP-NAS-01 from clean air-gapped BKP-OFFLINE-02.",
+      "relatedEvidenceIds": [
+        "EV-07-04"
+      ]
+    },
+    {
+      "id": "obj-07-3",
+      "text": "Explain why immediate disk formatting destroys forensic evidence and identify unresolved host scope (MFG-APP-03).",
+      "relatedEvidenceIds": [
+        "EV-07-02",
+        "EV-07-05"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-07-ACTOR",
+      "name": "External Intrusion Source (198.51.100.203)",
+      "role": "Simulated External Threat Actor",
+      "account": "Abused vpn_vendor_maint & svc_print_admin",
+      "device": "External IP 198.51.100.203",
+      "department": "External",
+      "background": "Entered via shared vendor VPN account lacking MFA and pivoted internally.",
+      "alibiOrContext": "No vendor maintenance window was scheduled on 5 Dec 2026."
+    },
+    {
+      "id": "SUS-07-TECH",
+      "name": "Internal IT Shift Technician (Well-Meaning Error Risk)",
+      "role": "Night Shift Systems Operator",
+      "account": "t.nabil",
+      "device": "OPS-CONSOLE-01",
+      "department": "Plant IT Operations",
+      "background": "First responder who proposed immediate server wipe before forensic imaging.",
+      "alibiOrContext": "Not malicious — illustrates how hurried recovery can accidentally destroy vital forensic evidence."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-07-01",
+      "name": "VPN Gateway & Domain Privilege Authentication Logs",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-12-05T06:40:00+03:00",
+      "source": "SIEM Central Collector (Immutable Copy)",
+      "description": "Initial access via vpn_vendor_maint and subsequent privilege use of svc_print_admin.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-05T02:14:33+03:00 | VPN_LOGIN | vpn_vendor_maint | Src: 198.51.100.203 | MFA: Disabled | Note: No scheduled vendor ticket.\n2026-12-05T04:22:07+03:00 | PRIV_LOGON | svc_print_admin | Target: MFG-FILE-01 | Role: Domain Admin (Over-Privileged Legacy Service Account)",
+      "relevance": "key",
+      "relevanceNote": "Pinpoints both the unauthenticated-MFA vendor entry point and over-privileged service account abuse."
+    },
+    {
+      "id": "EV-07-02",
+      "name": "Internal Firewall & Lateral Movement Summary (FW-CORE-01)",
+      "type": "network_summary",
+      "categoryLabel": "Network Summary",
+      "acquiredAt": "2026-12-05T06:45:00+03:00",
+      "source": "FW-CORE-01 Flow Export",
+      "description": "Internal SMB scanning and connections toward both MFG-FILE-01 and MFG-APP-03.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-05T03:05:19+03:00 | SMB/445 Scan | Src: VPN Pool 10.40.90.5 -> Subnet 10.40.2.0/24\nTargets contacted on TCP/445 & TCP/3389: MFG-FILE-01 (10.40.2.10) AND MFG-APP-03 (10.40.2.18).\nStatus Note: MFG-APP-03 has NOT yet been forensically triaged for persistence or staging.",
+      "relevance": "key",
+      "relevanceNote": "Shows lateral reconnaissance and flags MFG-APP-03 as an unresolved secondary host requiring triage before full restoration."
+    },
+    {
+      "id": "EV-07-03",
+      "name": "MFG-FILE-01 Mass Rename Alert & Simulated Notice",
+      "type": "file_access_record",
+      "categoryLabel": "File Activity & Notice",
+      "acquiredAt": "2026-12-05T06:50:00+03:00",
+      "source": "MFG-FILE-01 EDR Alert Stream",
+      "description": "Record of simulated .locked_sim mass rename event and harmless training text notice.",
+      "integrityStatus": "Verified (Harmless Text Simulation)",
+      "content": "2026-12-05T05:50:11+03:00 | MASS_RENAME | Account: svc_print_admin | Count: 4,820 files -> *.locked_sim\nSimulated Note Created: README_RECOVERY_SIM.txt\nBusiness Impact: Plant CAD drawing share halted; industrial PLC control network (air-gapped OT VLAN) remains unaffected.",
+      "sampleFile": {
+        "filename": "README_RECOVERY_SIM.txt",
+        "path": "data/evidence/case-07/README_RECOVERY_SIM.txt",
+        "sha256": "231e0d6e44a7d5d7cdd82a6fe4e198bcecd0c95ec5390ea386b0d220bfc77178",
+        "sizeBytes": 353
+      },
+      "relevance": "key",
+      "relevanceNote": "Establishes business impact scope (IT file share affected, air-gapped OT controls safe) and timestamp of impact."
+    },
+    {
+      "id": "EV-07-04",
+      "name": "Backup Integrity & Tamper Audit (NAS vs. Offline Vault)",
+      "type": "document",
+      "categoryLabel": "Backup Audit",
+      "acquiredAt": "2026-12-05T06:55:00+03:00",
+      "source": "Backup Operations Console",
+      "description": "Comparison of online BKP-NAS-01 and air-gapped BKP-OFFLINE-02 status.",
+      "integrityStatus": "Verified",
+      "content": "1) BKP-OFFLINE-02 (Air-Gapped Immutable): Completed cleanly at 2026-12-05T01:00:00+03:00 (1h14m BEFORE intrusion). SHA-256 manifest verified intact.\n2) BKP-NAS-01 (Online SMB-Mounted): Snapshots deleted at 2026-12-05T06:02:45+03:00 by svc_print_admin — UNUSABLE.",
+      "sampleFile": {
+        "filename": "BKP_OFFLINE_02_Manifest.txt",
+        "path": "data/evidence/case-07/BKP_OFFLINE_02_Manifest.txt",
+        "sha256": "e8088117394a06d27fea4abbe3f22dc1312bfad37353ba0d5c0944542750df25",
+        "sizeBytes": 250
+      },
+      "relevance": "key",
+      "relevanceNote": "Proves BKP-NAS-01 was wiped while air-gapped BKP-OFFLINE-02 provides a clean, pre-intrusion recovery point."
+    },
+    {
+      "id": "EV-07-05",
+      "name": "Incident Commander Brief & Evidence Preservation Notice",
+      "type": "witness_statement",
+      "categoryLabel": "IR Briefing",
+      "acquiredAt": "2026-12-05T07:05:00+03:00",
+      "source": "Crisis Response Bridge",
+      "description": "Operational pressure to wipe MFG-FILE-01 immediately vs. forensic preservation guidance.",
+      "integrityStatus": "Documented",
+      "content": "[Shift Tech]: 'Can I format MFG-FILE-01 right now and restore backups so the morning shift can resume?'\n[Incident Lead]: 'Wait — if we format immediately without network isolation and forensic capture (memory/logs/disk image), we lose proof of how svc_print_admin was escalated and whether data exfiltration occurred prior to 05:50.'",
+      "relevance": "key",
+      "relevanceNote": "Teaches defensive IR priorities: isolate first, preserve forensic artifacts, verify eradication on MFG-APP-03, and restore cleanly from offline backups."
+    },
+    {
+      "id": "EV-07-06",
+      "name": "Cafeteria POS Maintenance Log",
+      "type": "document",
+      "categoryLabel": "Facility Record",
+      "acquiredAt": "2026-12-05T07:10:00+03:00",
+      "source": "Facilities Desk",
+      "description": "Routine evening card-terminal reboot on isolated guest VLAN.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-04T22:00:00+03:00 | Cafeteria terminal rebooted on Guest VLAN 99. No connectivity to corporate AD.",
+      "relevance": "distractor",
+      "relevanceNote": "Isolated guest network event unrelated to the corporate VPN intrusion."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-07-01",
+        "timestamp": "2026-12-05T01:00:00+03:00",
+        "user": "svc_offline_bkp",
+        "device": "BKP-OFFLINE-02",
+        "eventType": "Offline Backup",
+        "outcome": "Success",
+        "details": "Air-gapped immutable backup snapshot completed cleanly and disconnected from network.",
+        "sourceEvidenceId": "EV-07-04"
+      },
+      {
+        "id": "LOG-07-02",
+        "timestamp": "2026-12-05T02:14:33+03:00",
+        "user": "vpn_vendor_maint",
+        "device": "VPN-EDGE-01",
+        "eventType": "VPN Logon",
+        "outcome": "Success",
+        "details": "Shared vendor maintenance account (no MFA) authenticated from external IP 198.51.100.203.",
+        "sourceEvidenceId": "EV-07-01"
+      },
+      {
+        "id": "LOG-07-03",
+        "timestamp": "2026-12-05T03:05:19+03:00",
+        "user": "vpn_vendor_maint",
+        "device": "FW-CORE-01",
+        "eventType": "Internal SMB Scan",
+        "outcome": "Warning",
+        "details": "Lateral port 445 enumeration across 10.40.2.0/24 targeting MFG-FILE-01 and MFG-APP-03.",
+        "sourceEvidenceId": "EV-07-02"
+      },
+      {
+        "id": "LOG-07-04",
+        "timestamp": "2026-12-05T04:22:07+03:00",
+        "user": "svc_print_admin",
+        "device": "MFG-FILE-01",
+        "eventType": "Privilege Escalation",
+        "outcome": "Success",
+        "details": "Over-privileged domain service account svc_print_admin authenticated to MFG-FILE-01 from jump host.",
+        "sourceEvidenceId": "EV-07-01"
+      },
+      {
+        "id": "LOG-07-05",
+        "timestamp": "2026-12-05T05:50:11+03:00",
+        "user": "svc_print_admin",
+        "device": "MFG-FILE-01",
+        "eventType": "Mass File Rename",
+        "outcome": "Warning",
+        "details": "4,820 production CAD and ERP export files renamed with .locked_sim extension; README_RECOVERY_SIM.txt written.",
+        "sourceEvidenceId": "EV-07-03"
+      },
+      {
+        "id": "LOG-07-06",
+        "timestamp": "2026-12-05T06:02:45+03:00",
+        "user": "svc_print_admin",
+        "device": "BKP-NAS-01",
+        "eventType": "Backup Tamper",
+        "outcome": "Warning",
+        "details": "Online SMB-mounted backup volume BKP-NAS-01 snapshots deleted via compromised service credentials.",
+        "sourceEvidenceId": "EV-07-04"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-07-01",
+        "sourceEvidenceId": "EV-07-04",
+        "filename": "BKP_OFFLINE_02_Manifest.txt",
+        "originalMetadata": {
+          "fileType": "Backup Verification Manifest (.txt)",
+          "fileSizeBytes": 250,
+          "createdAt": "2026-12-05T01:00:05+03:00",
+          "modifiedAt": "2026-12-05T01:00:05+03:00",
+          "sourceLocation": "BKP-OFFLINE-02:/manifests/2026-12-05.txt",
+          "author": "svc_offline_bkp",
+          "lastModifiedBy": "svc_offline_bkp"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Verified air-gapped manifest read-only copy",
+          "analystObservation": "Created 74 minutes before initial VPN intrusion at 02:14:33.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [],
+    "sampleFiles": [
+      {
+        "id": "FILE-07-01",
+        "label": "Air-Gapped Backup Manifest: BKP_OFFLINE_02_Manifest.txt",
+        "filename": "BKP_OFFLINE_02_Manifest.txt",
+        "path": "data/evidence/case-07/BKP_OFFLINE_02_Manifest.txt",
+        "sourceEvidenceId": "EV-07-04",
+        "expectedSha256": "e8088117394a06d27fea4abbe3f22dc1312bfad37353ba0d5c0944542750df25",
+        "sizeBytes": 250,
+        "description": "Pre-incident offline backup verification manifest."
+      },
+      {
+        "id": "FILE-07-02",
+        "label": "Harmless Simulation Note: README_RECOVERY_SIM.txt",
+        "filename": "README_RECOVERY_SIM.txt",
+        "path": "data/evidence/case-07/README_RECOVERY_SIM.txt",
+        "sourceEvidenceId": "EV-07-03",
+        "expectedSha256": "231e0d6e44a7d5d7cdd82a6fe4e198bcecd0c95ec5390ea386b0d220bfc77178",
+        "sizeBytes": 353,
+        "description": "Plain-text tabletop simulation notice (contains zero executable code)."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-07-A",
+        "evidenceId": "EV-07-01",
+        "itemDescription": "SIEM Immutable Log Bundle & BKP-OFFLINE-02 Manifest",
+        "hasCustodyGap": false,
+        "gapExplanation": "Preserved via central SIEM WORM storage prior to host containment.",
+        "entries": [
+          {
+            "timestamp": "2026-12-05T06:40:00+03:00",
+            "action": "Preserved from SIEM",
+            "fromCustodian": "SIEM Central Collector",
+            "toCustodian": "IR Lead F. Al-Suwaidi",
+            "location": "Red Sea IR War Room",
+            "sealOrHash": "e8088117394a06d2...",
+            "notes": "Preserved before host isolation and triage."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-07-01",
+      "timestamp": "2026-12-05T01:00:00+03:00",
+      "label": "Air-gapped BKP-OFFLINE-02 completes clean pre-incident backup",
+      "sourceEvidenceId": "EV-07-04",
+      "isKeyEvent": true,
+      "explanation": "Establishes clean recovery baseline."
+    },
+    {
+      "id": "TL-07-02",
+      "timestamp": "2026-12-05T02:14:33+03:00",
+      "label": "Shared non-MFA vpn_vendor_maint logs in from 198.51.100.203",
+      "sourceEvidenceId": "EV-07-01",
+      "isKeyEvent": true,
+      "explanation": "Initial entry vector."
+    },
+    {
+      "id": "TL-07-03",
+      "timestamp": "2026-12-05T03:05:19+03:00",
+      "label": "Lateral SMB/RDP scan targets MFG-FILE-01 and MFG-APP-03",
+      "sourceEvidenceId": "EV-07-02",
+      "isKeyEvent": true,
+      "explanation": "Internal reconnaissance across corporate subnet."
+    },
+    {
+      "id": "TL-07-04",
+      "timestamp": "2026-12-05T04:22:07+03:00",
+      "label": "Over-privileged svc_print_admin accesses MFG-FILE-01",
+      "sourceEvidenceId": "EV-07-01",
+      "isKeyEvent": true,
+      "explanation": "Privilege escalation step."
+    },
+    {
+      "id": "TL-07-05",
+      "timestamp": "2026-12-05T05:50:11+03:00",
+      "label": "Mass .locked_sim file rename hits 4,820 files on MFG-FILE-01",
+      "sourceEvidenceId": "EV-07-03",
+      "isKeyEvent": true,
+      "explanation": "Simulated ransomware impact phase."
+    },
+    {
+      "id": "TL-07-06",
+      "timestamp": "2026-12-05T06:02:45+03:00",
+      "label": "Online backup snapshots on BKP-NAS-01 deleted by svc_print_admin",
+      "sourceEvidenceId": "EV-07-04",
+      "isKeyEvent": true,
+      "explanation": "Attempted recovery inhibition against online NAS."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-07-VPN",
+        "label": "vpn_vendor_maint (198.51.100.203)",
+        "type": "event",
+        "evidenceId": "EV-07-01",
+        "x": 100,
+        "y": 100
+      },
+      {
+        "id": "N-07-SVC",
+        "label": "svc_print_admin (Over-Privileged)",
+        "type": "suspect",
+        "evidenceId": "EV-07-01",
+        "x": 360,
+        "y": 100
+      },
+      {
+        "id": "N-07-FILE01",
+        "label": "MFG-FILE-01 (.locked_sim Impact)",
+        "type": "device",
+        "evidenceId": "EV-07-03",
+        "x": 640,
+        "y": 100
+      },
+      {
+        "id": "N-07-APP03",
+        "label": "MFG-APP-03 (Untriaged Lateral Target)",
+        "type": "device",
+        "evidenceId": "EV-07-02",
+        "x": 360,
+        "y": 280
+      },
+      {
+        "id": "N-07-NAS",
+        "label": "BKP-NAS-01 (Online — Wiped)",
+        "type": "evidence",
+        "evidenceId": "EV-07-04",
+        "x": 640,
+        "y": 280
+      },
+      {
+        "id": "N-07-OFF",
+        "label": "BKP-OFFLINE-02 (Clean Air-Gapped)",
+        "type": "evidence",
+        "evidenceId": "EV-07-04",
+        "x": 100,
+        "y": 280
+      }
+    ],
+    "starterNodeIds": [
+      "N-07-VPN",
+      "N-07-FILE01",
+      "N-07-OFF"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-07-VPN",
+        "to": "N-07-SVC",
+        "description": "Lateral pivot led to abuse of over-privileged svc_print_admin"
+      },
+      {
+        "from": "N-07-VPN",
+        "to": "N-07-APP03",
+        "description": "Scanned MFG-APP-03 on SMB/RDP (requires triage)"
+      },
+      {
+        "from": "N-07-SVC",
+        "to": "N-07-FILE01",
+        "description": "Triggered mass .locked_sim rename across 4,820 files"
+      },
+      {
+        "from": "N-07-SVC",
+        "to": "N-07-NAS",
+        "description": "Deleted online SMB-mounted backup snapshots"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Trace Entry to Impact",
+      "text": "Follow timestamps from 02:14 (vpn_vendor_maint) -> 03:05 (SMB scan) -> 04:22 (svc_print_admin) -> 05:50 (MFG-FILE-01) -> 06:02 (BKP-NAS-01)."
+    },
+    {
+      "level": 2,
+      "title": "Compare Both Backups",
+      "text": "EV-07-04 explains why BKP-NAS-01 cannot be used and why BKP-OFFLINE-02 is clean."
+    },
+    {
+      "level": 3,
+      "title": "Check Secondary Host Scope",
+      "text": "In EV-07-02, notice a second server contacted during lateral scanning that hasn't been triaged yet!"
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "How did the simulated ransomware incident unfold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A cafeteria POS terminal infected the air-gapped industrial PLC network."
+        },
+        {
+          "id": "b",
+          "text": "An external actor entered via shared non-MFA vendor VPN credentials (vpn_vendor_maint), scanned internal SMB hosts, escalated via over-privileged svc_print_admin, locked MFG-FILE-01 files, and wiped online BKP-NAS-01 snapshots while air-gapped BKP-OFFLINE-02 stayed intact."
+        },
+        {
+          "id": "c",
+          "text": "The night shift technician accidentally deleted BKP-OFFLINE-02."
+        },
+        {
+          "id": "d",
+          "text": "No lateral movement or backup tampering occurred."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "Why must investigators STOP the shift technician from immediately wiping MFG-FILE-01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because wiping would prevent paying the ransom."
+        },
+        {
+          "id": "b",
+          "text": "Immediate formatting destroys volatile memory and disk forensic evidence needed to confirm escalation vectors, check for pre-encryption data exfiltration, and verify eradication on MFG-APP-03 before clean recovery from BKP-OFFLINE-02."
+        },
+        {
+          "id": "c",
+          "text": "Because MFG-FILE-01 can simply be restored from BKP-NAS-01."
+        },
+        {
+          "id": "d",
+          "text": "Because VPN logs are stored exclusively on MFG-FILE-01."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the available evidence sufficient to declare the entire corporate network clean and ready for immediate full restoration?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — isolating MFG-FILE-01 guarantees zero remaining attacker persistence."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — the entry vector, impact, and clean offline backup are identified, but MFG-APP-03 triage and pre-encryption data exfiltration checks remain incomplete."
+        },
+        {
+          "id": "none",
+          "text": "No — we have no idea how the intrusion began."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties that must be investigated before full recovery:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Whether the actor established persistence or staged tools on secondary target MFG-APP-03."
+        },
+        {
+          "id": "u2",
+          "text": "Whether confidential manufacturing data was exfiltrated externally before the 05:50 rename phase."
+        },
+        {
+          "id": "u3",
+          "text": "Whether BKP-OFFLINE-02 completed before the 02:14 intrusion."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the proper defensive containment and recovery sequence:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Isolate MFG-FILE-01 and MFG-APP-03 at the network level while preserving memory/disk forensic images."
+        },
+        {
+          "id": "d2",
+          "text": "Disable vpn_vendor_maint, rotate svc_print_admin and domain admin credentials, and enforce MFA + least privilege."
+        },
+        {
+          "id": "d3",
+          "text": "Verify integrity of clean air-gapped BKP-OFFLINE-02 and restore only onto freshly rebuilt, verified infrastructure."
+        },
+        {
+          "id": "d4",
+          "text": "Format MFG-FILE-01 immediately without preserving evidence or checking MFG-APP-03."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-07-01",
+      "EV-07-02",
+      "EV-07-03",
+      "EV-07-04",
+      "EV-07-05"
+    ],
+    "distractorEvidenceIds": [
+      "EV-07-06"
+    ],
+    "expectedTimelineOrder": [
+      "TL-07-01",
+      "TL-07-02",
+      "TL-07-03",
+      "TL-07-04",
+      "TL-07-05",
+      "TL-07-06"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-07-VPN",
+        "N-07-SVC"
+      ],
+      [
+        "N-07-VPN",
+        "N-07-APP03"
+      ],
+      [
+        "N-07-SVC",
+        "N-07-FILE01"
+      ],
+      [
+        "N-07-SVC",
+        "N-07-NAS"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Non-MFA Vendor VPN Intrusion Escalated via Service Account — Preserve Evidence & Recover via Air-Gapped Backup",
+    "walkthrough": [
+      "Air-gapped backup BKP-OFFLINE-02 finished cleanly at 01:00 UTC+03:00 — 74 minutes before initial entry.",
+      "At 02:14, an external actor authenticated via shared non-MFA vpn_vendor_maint from 198.51.100.203, scanned SMB/RDP targets (MFG-FILE-01 and MFG-APP-03) at 03:05, escalated to over-privileged svc_print_admin at 04:22, locked 4,820 files on MFG-FILE-01 at 05:50, and wiped online NAS snapshots (BKP-NAS-01) at 06:02.",
+      "Proper defensive IR isolates affected systems WITHOUT wiping forensic artifacts, resets compromised credentials, triages MFG-APP-03 for persistence, and rebuilds cleanly from verified air-gapped BKP-OFFLINE-02."
+    ],
+    "alternativeExplanationsConsidered": [
+      "OT/PLC compromise — ruled out because the industrial OT control network is air-gapped and unaffected.",
+      "Online NAS recovery — impossible because BKP-NAS-01 snapshots were wiped at 06:02."
+    ],
+    "evidenceLimitations": [
+      "MFG-APP-03 has not yet been forensically inspected for persistence.",
+      "NetFlow/proxy egress volume must be checked to determine whether pre-encryption data exfiltration occurred."
+    ],
+    "learningRecommendations": [
+      "Always isolate and preserve volatile/disk evidence before rebuilding compromised hosts.",
+      "Immutable air-gapped backups and least-privilege service accounts dramatically limit ransomware impact."
+    ]
+  }
+}

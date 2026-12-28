@@ -1,0 +1,7 @@
+HORIZON PROCUREMENT AUTHORITY (FICTIONAL AUDIT ARTIFACT)
+Document: Vendor Bid Evaluation Summary — Tender #HPA-2026-18
+Committee Freeze Timestamp: 2026-11-28 13:00 UTC
+Final Technical & Cost Scores:
+  - Vendor Alpha Solutions: 83.5 / 100
+  - Vendor Beta Logistics:  92.0 / 100 (RECOMMENDED AWARD)
+Committee Chair Sign-Off: Dr. Salma Al-Khatib

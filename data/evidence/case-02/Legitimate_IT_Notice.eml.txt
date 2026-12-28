@@ -1,0 +1,15 @@
+Return-Path: <it-notices@crescent-health.example>
+Received: from mail-int01.crescent-health.example (10.12.0.25)
+    by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 08:05:11 +0000
+Authentication-Results: mx1.crescent-health.example;
+    spf=pass smtp.mailfrom=crescent-health.example;
+    dkim=pass header.d=crescent-health.example header.s=selector2026;
+    dmarc=pass (p=NONE) header.from=crescent-health.example
+From: IT Service Desk <it-notices@crescent-health.example>
+To: All Staff <all-staff@crescent-health.example>
+Reply-To: it-notices@crescent-health.example
+Date: Tue, 17 Nov 2026 08:05:10 +0000
+Subject: Planned Clinic Printer Maintenance Window (Saturday)
+Message-ID: <20261117080510.774@crescent-health.example>
+
+Hello everyone, printer maintenance is scheduled for Saturday 06:00-08:00 UTC.

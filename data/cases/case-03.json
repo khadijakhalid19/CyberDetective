@@ -1,0 +1,626 @@
+{
+  "id": "case-03",
+  "number": "03",
+  "title": "Midnight Login",
+  "subtitle": "After-Hours Authentication Triage & Alternative Explanations",
+  "isTutorial": false,
+  "difficulty": "Beginner",
+  "estimatedMinutes": 20,
+  "organization": {
+    "name": "Al-Noor Energy Research Lab",
+    "domain": "alnoor-energy.example",
+    "sector": "Renewable Energy Research",
+    "fictionalNotice": "Synthetic research lab scenario for digital forensics education."
+  },
+  "timezone": "UTC+03:00",
+  "timezoneOffset": "+03:00",
+  "incidentDate": "2026-11-21",
+  "summary": "Three different accounts authenticated outside normal working hours — separate benign maintenance and approved overtime from genuine unauthorized access.",
+  "briefing": "Al-Noor Energy Research Lab's SIEM raised an after-hours authentication alert covering 23:50 on 20 November through 01:15 UTC+03:00 on 21 November 2026. Three accounts appeared in the alert window: m.qasim, svc_backup, and r.haddad. Do not assume every midnight login is malicious! Correlate authentication logs, file access records, change tickets, and HR travel schedules to isolate which session was unauthorized and evaluate alternative explanations.",
+  "learningTopics": [
+    "Authentication Log Triage",
+    "Access Records",
+    "False-Positive Filtering",
+    "Alternative Explanations"
+  ],
+  "objectives": [
+    {
+      "id": "obj-03-1",
+      "text": "Separate legitimate scheduled/approved after-hours logins from anomalous authentication.",
+      "relatedEvidenceIds": [
+        "EV-03-01",
+        "EV-03-04",
+        "EV-03-05"
+      ]
+    },
+    {
+      "id": "obj-03-2",
+      "text": "Evaluate whether Dr. Rami Haddad could plausibly have logged in himself at 00:34 UTC+03:00.",
+      "relatedEvidenceIds": [
+        "EV-03-01",
+        "EV-03-03"
+      ]
+    },
+    {
+      "id": "obj-03-3",
+      "text": "Identify which research file was accessed during the suspicious VPN session.",
+      "relatedEvidenceIds": [
+        "EV-03-02"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-03-RAMI",
+      "name": "Dr. Rami Haddad",
+      "role": "Lead Grid Modeling Researcher",
+      "account": "r.haddad",
+      "device": "RES-LAP-12",
+      "department": "Grid Systems",
+      "background": "Primary author of Grid_Simulation_Params.txt.",
+      "alibiOrContext": "Scheduled on an international flight without inflight internet from 22:45 to 04:30 UTC+03:00."
+    },
+    {
+      "id": "SUS-03-MAHA",
+      "name": "Maha Qasim",
+      "role": "Energy Data Analyst",
+      "account": "m.qasim",
+      "device": "RES-LAP-07",
+      "department": "Analytics",
+      "background": "Logged in via VPN at 23:55 UTC+03:00.",
+      "alibiOrContext": "Had written manager approval (#OT-882) to finish a morning presentation and passed MFA."
+    },
+    {
+      "id": "SUS-03-EXT",
+      "name": "Unknown Actor at 203.0.113.84",
+      "role": "External Unverified Source",
+      "account": "Used r.haddad via legacy VPN fallback",
+      "device": "External IP 203.0.113.84",
+      "department": "External",
+      "background": "Submitted three failed password attempts before succeeding on a legacy non-MFA VPN profile.",
+      "alibiOrContext": "Source of the compromised password is not established in the VPN logs."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-03-01",
+      "name": "VPN Gateway Authentication Log (VPN-GW-01)",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-11-21T07:30:00+03:00",
+      "source": "VPN-GW-01 RADIUS Export",
+      "description": "Failed and successful remote VPN authentication events during the midnight alert window.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-21T00:28:12+03:00 | FAIL | r.haddad | Src: 203.0.113.84 | Reason: Bad Password\n2026-11-21T00:29:45+03:00 | FAIL | r.haddad | Src: 203.0.113.84 | Reason: Bad Password\n2026-11-21T00:34:06+03:00 | SUCCESS | r.haddad | Src: 203.0.113.84 | Profile: Legacy-PPTP-Fallback (MFA Disabled) | Tunnel IP: 10.20.99.14\n2026-11-21T01:02:18+03:00 | LOGOFF | r.haddad | Src: 203.0.113.84",
+      "sampleFile": {
+        "filename": "Midnight_Auth_Export.log",
+        "path": "data/evidence/case-03/Midnight_Auth_Export.log",
+        "sha256": "21ab43a08a15c3435e400d91ffaa576b682999556647912fbe4b700bd159c649",
+        "sizeBytes": 1200
+      },
+      "relevance": "key",
+      "relevanceNote": "Shows repeated failures followed by a non-MFA legacy VPN login from external IP 203.0.113.84."
+    },
+    {
+      "id": "EV-03-02",
+      "name": "Research File Server Access Log (RES-SRV-02)",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-11-21T07:35:00+03:00",
+      "source": "RES-SRV-02 SMB Audit",
+      "description": "File reads on RES-SRV-02 between 00:00 and 01:30 UTC+03:00.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-21T00:41:29+03:00 | READ | User: r.haddad | Client IP: 10.20.99.14 (VPN Pool) | File: \\\\RES-SRV-02\\Projects\\Grid_Simulation_Params.txt\nNo files were modified or deleted during the session.",
+      "sampleFile": {
+        "filename": "Grid_Simulation_Params.txt",
+        "path": "data/evidence/case-03/Grid_Simulation_Params.txt",
+        "sha256": "4e68b35a80a766e6dea715654399dcd65b06f79c10bc569b8075e64ef5a73f68",
+        "sizeBytes": 204
+      },
+      "relevance": "key",
+      "relevanceNote": "Links the VPN tunnel IP 10.20.99.14 directly to reading Grid_Simulation_Params.txt."
+    },
+    {
+      "id": "EV-03-03",
+      "name": "HR Travel Itinerary & Witness Confirmation",
+      "type": "witness_statement",
+      "categoryLabel": "Witness & HR Record",
+      "acquiredAt": "2026-11-21T08:10:00+03:00",
+      "source": "HR Travel Desk & Dr. Haddad",
+      "description": "Flight itinerary and statement confirming Dr. Haddad was airborne without connectivity.",
+      "integrityStatus": "Documented",
+      "content": "Flight Itinerary (Booking #ANR-559): Departed 2026-11-20T22:45+03:00, Landed 2026-11-21T04:30+03:00 (Carrier notes: no inflight Wi-Fi on regional aircraft).\n[Dr. Rami Haddad]: 'My laptop stayed powered off in my carry-on bag the entire flight. I did not connect to VPN and I never received an MFA prompt.'",
+      "relevance": "key",
+      "relevanceNote": "Rules out the benign alternative explanation that Dr. Haddad was simply working late."
+    },
+    {
+      "id": "EV-03-04",
+      "name": "IT Change Ticket CHG-2026-412 (Backup Schedule)",
+      "type": "document",
+      "categoryLabel": "Change Record",
+      "acquiredAt": "2026-11-21T07:45:00+03:00",
+      "source": "IT Service Management Portal",
+      "description": "Approved recurring maintenance ticket for svc_backup.",
+      "integrityStatus": "Verified",
+      "content": "Ticket: CHG-2026-412 | Approved: Yes\nAccount: svc_backup | Authorized Source: 10.20.4.15 | Schedule: Daily 00:15 UTC+03:00\nScope: Read-only backup of RES-SRV-02.",
+      "relevance": "supporting",
+      "relevanceNote": "Explains the 00:15 svc_backup login as expected benign maintenance."
+    },
+    {
+      "id": "EV-03-05",
+      "name": "Overtime Authorization Email (m.qasim)",
+      "type": "email_header",
+      "categoryLabel": "Email Record",
+      "acquiredAt": "2026-11-21T07:50:00+03:00",
+      "source": "Lab Mail Archive",
+      "description": "Authenticated manager approval for Maha Qasim's late-night VPN session.",
+      "integrityStatus": "Verified",
+      "content": "From: Director S. Al-Thani <s.althani@alnoor-energy.example>\nTo: Maha Qasim <m.qasim@alnoor-energy.example>\nSPF: pass | DKIM: pass | DMARC: pass\nBody: Approved (#OT-882) to connect tonight around midnight to finalize the morning energy chart slides.",
+      "relevance": "distractor",
+      "relevanceNote": "Legitimate MFA-verified employee overtime; serves as a false-positive test."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-03-01",
+        "timestamp": "2026-11-20T23:55:10+03:00",
+        "user": "m.qasim",
+        "device": "VPN-GW-01",
+        "eventType": "VPN Logon",
+        "outcome": "Success",
+        "details": "Authenticated from residential ISP 192.0.2.31 (MFA Push Approved); authorized overtime ticket #OT-882.",
+        "sourceEvidenceId": "EV-03-05"
+      },
+      {
+        "id": "LOG-03-02",
+        "timestamp": "2026-11-21T00:15:00+03:00",
+        "user": "svc_backup",
+        "device": "RES-SRV-02",
+        "eventType": "Service Logon",
+        "outcome": "Success",
+        "details": "Automated backup agent from internal host 10.20.4.15 per change ticket CHG-2026-412.",
+        "sourceEvidenceId": "EV-03-04"
+      },
+      {
+        "id": "LOG-03-03",
+        "timestamp": "2026-11-21T00:28:12+03:00",
+        "user": "r.haddad",
+        "device": "VPN-GW-01",
+        "eventType": "VPN Logon",
+        "outcome": "Failure",
+        "details": "Invalid password from external IP 203.0.113.84 (Attempt 1/4).",
+        "sourceEvidenceId": "EV-03-01"
+      },
+      {
+        "id": "LOG-03-04",
+        "timestamp": "2026-11-21T00:29:45+03:00",
+        "user": "r.haddad",
+        "device": "VPN-GW-01",
+        "eventType": "VPN Logon",
+        "outcome": "Failure",
+        "details": "Invalid password from external IP 203.0.113.84 (Attempt 3/4).",
+        "sourceEvidenceId": "EV-03-01"
+      },
+      {
+        "id": "LOG-03-05",
+        "timestamp": "2026-11-21T00:34:06+03:00",
+        "user": "r.haddad",
+        "device": "VPN-GW-01",
+        "eventType": "VPN Logon",
+        "outcome": "Success",
+        "details": "Legacy PPTP fallback profile accepted password without MFA from 203.0.113.84.",
+        "sourceEvidenceId": "EV-03-01"
+      },
+      {
+        "id": "LOG-03-06",
+        "timestamp": "2026-11-21T00:41:29+03:00",
+        "user": "r.haddad",
+        "device": "RES-SRV-02",
+        "eventType": "File Read",
+        "outcome": "Success",
+        "details": "Downloaded Grid_Simulation_Params.txt over SMB from VPN tunnel IP 10.20.99.14.",
+        "sourceEvidenceId": "EV-03-02"
+      },
+      {
+        "id": "LOG-03-07",
+        "timestamp": "2026-11-21T01:02:18+03:00",
+        "user": "r.haddad",
+        "device": "VPN-GW-01",
+        "eventType": "VPN Logoff",
+        "outcome": "Info",
+        "details": "Session terminated from 203.0.113.84 (total duration 28m 12s).",
+        "sourceEvidenceId": "EV-03-01"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-03-01",
+        "sourceEvidenceId": "EV-03-02",
+        "filename": "Grid_Simulation_Params.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Research Model (.txt)",
+          "fileSizeBytes": 204,
+          "createdAt": "2026-10-14T11:00:00+03:00",
+          "modifiedAt": "2026-11-19T15:20:00+03:00",
+          "sourceLocation": "\\\\RES-SRV-02\\Projects\\Grid_Simulation_Params.txt",
+          "author": "Dr. Rami Haddad (r.haddad)",
+          "lastModifiedBy": "Dr. Rami Haddad (r.haddad)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Read-only hash snapshot of target file",
+          "analystObservation": "File was read over SMB at 00:41:29; no modification timestamp change occurred.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [
+      {
+        "id": "EML-03-01",
+        "sourceEvidenceId": "EV-03-05",
+        "subject": "Re: Overtime VPN Approval #OT-882",
+        "headers": {
+          "From": "Director S. Al-Thani <s.althani@alnoor-energy.example>",
+          "To": "Maha Qasim <m.qasim@alnoor-energy.example>",
+          "Reply-To": "s.althani@alnoor-energy.example",
+          "Return-Path": "<s.althani@alnoor-energy.example>",
+          "Date": "Fri, 20 Nov 2026 16:40:00 +0300",
+          "Message-ID": "<ot882.20261120@alnoor-energy.example>",
+          "Received": [
+            "from mail01.alnoor-energy.example (10.20.1.10) by mx.alnoor-energy.example; Fri, 20 Nov 2026 16:40:02 +0300"
+          ],
+          "SPF": "pass",
+          "DKIM": "pass",
+          "DMARC": "pass"
+        },
+        "body": "Approved (#OT-882) to connect tonight around midnight to finalize the morning energy chart slides."
+      }
+    ],
+    "sampleFiles": [
+      {
+        "id": "FILE-03-01",
+        "label": "Research File: Grid_Simulation_Params.txt",
+        "filename": "Grid_Simulation_Params.txt",
+        "path": "data/evidence/case-03/Grid_Simulation_Params.txt",
+        "sourceEvidenceId": "EV-03-02",
+        "expectedSha256": "4e68b35a80a766e6dea715654399dcd65b06f79c10bc569b8075e64ef5a73f68",
+        "sizeBytes": 204,
+        "description": "Target research parameter file accessed during the 00:41 VPN session."
+      },
+      {
+        "id": "FILE-03-02",
+        "label": "Auth Export: Midnight_Auth_Export.log",
+        "filename": "Midnight_Auth_Export.log",
+        "path": "data/evidence/case-03/Midnight_Auth_Export.log",
+        "sourceEvidenceId": "EV-03-01",
+        "expectedSha256": "21ab43a08a15c3435e400d91ffaa576b682999556647912fbe4b700bd159c649",
+        "sizeBytes": 1200,
+        "description": "Consolidated authentication log export for Case 03."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-03-A",
+        "evidenceId": "EV-03-01",
+        "itemDescription": "VPN-GW-01 & RES-SRV-02 Consolidated Authentication Export",
+        "hasCustodyGap": false,
+        "gapExplanation": "Custody and hashes verified.",
+        "entries": [
+          {
+            "timestamp": "2026-11-21T07:30:00+03:00",
+            "action": "Collected & Hashed",
+            "fromCustodian": "SIEM Archive",
+            "toCustodian": "Analyst N. Al-Sulaiti",
+            "location": "Al-Noor SOC",
+            "sealOrHash": "21ab43a08a15c343...",
+            "notes": "Read-only export verified."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-03-01",
+      "timestamp": "2026-11-21T00:28:12+03:00",
+      "label": "Failed VPN login attempts for r.haddad from 203.0.113.84 begin",
+      "sourceEvidenceId": "EV-03-01",
+      "isKeyEvent": true,
+      "explanation": "Password guessing / credential stuffing attempts."
+    },
+    {
+      "id": "TL-03-02",
+      "timestamp": "2026-11-21T00:34:06+03:00",
+      "label": "Successful non-MFA legacy VPN login as r.haddad from 203.0.113.84",
+      "sourceEvidenceId": "EV-03-01",
+      "isKeyEvent": true,
+      "explanation": "Unauthorized access via legacy PPTP profile."
+    },
+    {
+      "id": "TL-03-03",
+      "timestamp": "2026-11-21T00:41:29+03:00",
+      "label": "Grid_Simulation_Params.txt read via VPN tunnel IP 10.20.99.14",
+      "sourceEvidenceId": "EV-03-02",
+      "isKeyEvent": true,
+      "explanation": "Target research file accessed during suspicious session."
+    },
+    {
+      "id": "TL-03-04",
+      "timestamp": "2026-11-21T01:02:18+03:00",
+      "label": "Suspicious VPN session from 203.0.113.84 logs off",
+      "sourceEvidenceId": "EV-03-01",
+      "isKeyEvent": true,
+      "explanation": "End of 28-minute unauthorized session."
+    },
+    {
+      "id": "TL-03-05",
+      "timestamp": "2026-11-21T00:15:00+03:00",
+      "label": "Scheduled svc_backup login per CHG-2026-412",
+      "sourceEvidenceId": "EV-03-04",
+      "isKeyEvent": false,
+      "explanation": "Authorized daily backup."
+    },
+    {
+      "id": "TL-03-06",
+      "timestamp": "2026-11-20T23:55:10+03:00",
+      "label": "Approved MFA overtime login by m.qasim",
+      "sourceEvidenceId": "EV-03-05",
+      "isKeyEvent": false,
+      "explanation": "Benign authorized overtime."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-03-IP84",
+        "label": "External IP 203.0.113.84",
+        "type": "event",
+        "evidenceId": "EV-03-01",
+        "x": 110,
+        "y": 100
+      },
+      {
+        "id": "N-03-VPN",
+        "label": "VPN-GW-01 (Legacy Non-MFA Profile)",
+        "type": "device",
+        "evidenceId": "EV-03-01",
+        "x": 370,
+        "y": 100
+      },
+      {
+        "id": "N-03-RAMI",
+        "label": "Account r.haddad (Owner Airborne)",
+        "type": "suspect",
+        "evidenceId": "EV-03-03",
+        "x": 370,
+        "y": 280
+      },
+      {
+        "id": "N-03-FILE",
+        "label": "Grid_Simulation_Params.txt",
+        "type": "document",
+        "evidenceId": "EV-03-02",
+        "x": 640,
+        "y": 100
+      },
+      {
+        "id": "N-03-MAHA",
+        "label": "m.qasim (Approved Overtime)",
+        "type": "suspect",
+        "evidenceId": "EV-03-05",
+        "x": 640,
+        "y": 280
+      }
+    ],
+    "starterNodeIds": [
+      "N-03-IP84",
+      "N-03-VPN",
+      "N-03-FILE"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-03-IP84",
+        "to": "N-03-VPN",
+        "description": "Authenticated after failed attempts via legacy non-MFA profile"
+      },
+      {
+        "from": "N-03-VPN",
+        "to": "N-03-RAMI",
+        "description": "Used r.haddad credentials while Dr. Haddad was airborne"
+      },
+      {
+        "from": "N-03-VPN",
+        "to": "N-03-FILE",
+        "description": "Read Grid_Simulation_Params.txt over tunnel 10.20.99.14"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Filter Out Authorized Activity",
+      "text": "Check EV-03-04 (change ticket) and EV-03-05 (overtime email) before investigating all three accounts."
+    },
+    {
+      "level": 2,
+      "title": "Check Why No MFA Prompt Fired",
+      "text": "Look closely at the VPN profile used at 00:34:06 in EV-03-01."
+    },
+    {
+      "level": 3,
+      "title": "Verify the Account Owner's Location",
+      "text": "EV-03-03 shows Dr. Haddad was on a no-Wi-Fi flight during the entire login window."
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "Which summary accurately characterizes the midnight authentication activity?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All three midnight logins (m.qasim, svc_backup, r.haddad) were coordinated unauthorized intrusions."
+        },
+        {
+          "id": "b",
+          "text": "m.qasim and svc_backup were legitimate authorized sessions, whereas r.haddad's account was accessed without authorization from 203.0.113.84 via a legacy non-MFA VPN profile while Dr. Haddad was on a flight."
+        },
+        {
+          "id": "c",
+          "text": "Dr. Haddad secretly logged in from the airplane to download research files."
+        },
+        {
+          "id": "d",
+          "text": "The SIEM alert was entirely a false positive caused by svc_backup."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "What is the most plausible explanation for how 203.0.113.84 authenticated as r.haddad?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Credential stuffing or guessed/leaked password succeeded against a legacy non-MFA VPN fallback profile, though the original credential exposure source is not yet proven."
+        },
+        {
+          "id": "b",
+          "text": "Dr. Haddad must have intentionally shared his password with an external party."
+        },
+        {
+          "id": "c",
+          "text": "Maha Qasim used Dr. Haddad's password from her residential IP."
+        },
+        {
+          "id": "d",
+          "text": "The backup agent svc_backup corrupted the VPN logs."
+        }
+      ],
+      "correctOptionId": "a"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the available evidence sufficient to determine who controls 203.0.113.84 or how the password was originally obtained?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — the IP address alone identifies the exact individual responsible."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — unauthorized account access and file reading are clearly proven, but external actor attribution and how the password leaked remain undetermined."
+        },
+        {
+          "id": "none",
+          "text": "No — there is insufficient evidence of any unauthorized login."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties supported by the evidence:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "How the external actor originally obtained or guessed r.haddad's password is unknown from VPN logs alone."
+        },
+        {
+          "id": "u2",
+          "text": "IP address 203.0.113.84 alone does not prove the real-world identity of the external user (could be a proxy or VPN)."
+        },
+        {
+          "id": "u3",
+          "text": "Whether svc_backup had an approved change ticket."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the highest-priority defensive recommendations:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Disable the legacy non-MFA PPTP VPN fallback profile immediately and enforce MFA across all remote access."
+        },
+        {
+          "id": "d2",
+          "text": "Force an immediate password reset for r.haddad and review account lockout thresholds."
+        },
+        {
+          "id": "d3",
+          "text": "Audit whether any other accounts used the legacy VPN fallback profile."
+        },
+        {
+          "id": "d4",
+          "text": "Block Maha Qasim's account despite her approved overtime ticket."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-03-01",
+      "EV-03-02",
+      "EV-03-03",
+      "EV-03-04"
+    ],
+    "distractorEvidenceIds": [
+      "EV-03-05"
+    ],
+    "expectedTimelineOrder": [
+      "TL-03-01",
+      "TL-03-02",
+      "TL-03-03",
+      "TL-03-04"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-03-IP84",
+        "N-03-VPN"
+      ],
+      [
+        "N-03-VPN",
+        "N-03-RAMI"
+      ],
+      [
+        "N-03-VPN",
+        "N-03-FILE"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Unauthorized Legacy-VPN Access Masked Amid Legitimate After-Hours Activity",
+    "walkthrough": [
+      "Triage separates two benign after-hours logins: m.qasim (approved overtime #OT-882 with MFA) and svc_backup (daily CHG-2026-412 from internal host 10.20.4.15).",
+      "In contrast, r.haddad experienced failed logins from external IP 203.0.113.84 starting at 00:28:12 before succeeding at 00:34:06 via a legacy non-MFA PPTP profile.",
+      "HR flight records (EV-03-03) verify Dr. Haddad was airborne without internet connectivity, ruling out legitimate late-night work.",
+      "At 00:41:29, tunnel IP 10.20.99.14 read Grid_Simulation_Params.txt from RES-SRV-02."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Dr. Haddad working late while traveling — ruled out by flight schedule and lack of inflight Wi-Fi.",
+      "Backup job triggering false alert — explains svc_backup only, not the external IP login."
+    ],
+    "evidenceLimitations": [
+      "External IP address cannot identify an individual without external ISP/legal records.",
+      "Root cause of password compromise (reuse, phishing, or weak password) requires further review."
+    ],
+    "learningRecommendations": [
+      "Always baseline normal scheduled jobs and approved work before escalating alerts.",
+      "Legacy authentication fallbacks frequently bypass modern MFA controls."
+    ]
+  }
+}

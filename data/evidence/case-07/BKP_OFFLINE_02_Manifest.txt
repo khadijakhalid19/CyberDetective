@@ -1,0 +1,4 @@
+RED SEA MANUFACTURING CORP — OFFLINE IMMUTABLE BACKUP MANIFEST
+Backup Media: BKP-OFFLINE-02 (Air-Gapped Tape / WORM Vault)
+Completed: 2026-12-05 01:00:00 UTC+03:00 (Prior to 02:14 Intrusion)
+Integrity Status: Clean & Verified Pre-Incident Snapshot

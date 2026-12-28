@@ -1,0 +1,5 @@
+# CyberDetective – Python Dependencies
+# Core synthetic evidence generation, schema validation, and integrity verification
+# intentionally use only the Python 3.12 standard library so the project runs with zero runtime installs.
+# pytest is used to execute the automated validation and logic test suite.
+pytest>=8.0.0

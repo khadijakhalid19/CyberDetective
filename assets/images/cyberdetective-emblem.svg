@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="CyberDetective Forensic Shield Emblem">
+  <defs>
+    <linearGradient id="shieldGrad" x1="16" y1="10" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f2537"/>
+      <stop offset="100%" stop-color="#070e17"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="18" y1="10" x2="102" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 8L102 24V58C102 85 83.5 103.5 60 112C36.5 103.5 18 85 18 58V24L60 8Z" fill="url(#shieldGrad)" stroke="url(#rimGrad)" stroke-width="2.5"/>
+  <path d="M60 16L94 29V57C94 79.5 79 95.5 60 103C41 95.5 26 79.5 26 57V29L60 16Z" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1"/>
+  <!-- Magnifying glass lens + forensic trace -->
+  <circle cx="56" cy="54" r="19" stroke="#38bdf8" stroke-width="2.5" fill="#0b1a29"/>
+  <circle cx="56" cy="54" r="13" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M46 54H51L54 47L58 61L61 54H66" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="70" y1="68" x2="83" y2="81" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="38" cy="36" r="2.2" fill="#38bdf8"/>
+  <circle cx="82" cy="36" r="2.2" fill="#f59e0b"/>
+  <path d="M38 36L45 43M82 36L73 44" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.2"/>
+</svg>

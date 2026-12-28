@@ -1,0 +1,5 @@
+AL-NOOR ENERGY RESEARCH LAB (FICTIONAL DATASET)
+File: Grid_Simulation_Params.txt
+Project: Solar Storage Load Balancing Model v2.4
+Inverter Efficiency Target: 97.4%
+Peak Load Window: 13:00-16:30 UTC+03:00

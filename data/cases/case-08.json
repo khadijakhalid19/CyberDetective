@@ -1,0 +1,769 @@
+{
+  "id": "case-08",
+  "number": "08",
+  "title": "Digital Footprints",
+  "subtitle": "Multi-Source Correlation, Contradictory Witnesses & Evidence Synthesis",
+  "isTutorial": false,
+  "difficulty": "Advanced",
+  "estimatedMinutes": 30,
+  "organization": {
+    "name": "Gulf BioTech Innovations",
+    "domain": "gulf-biotech.example",
+    "sector": "Biotechnology Research (Fictional)",
+    "fictionalNotice": "Capstone fictional scenario combining all forensic disciplines taught in CyberDetective."
+  },
+  "timezone": "UTC",
+  "timezoneOffset": "+00:00",
+  "incidentDate": "2026-12-08",
+  "summary": "A complex multi-stage compromise of clinical trial formulation notes involving spear-phishing, stale permissions, file tampering, an incomplete USB custody record, and contradictory witness statements.",
+  "briefing": "Gulf BioTech Innovations suspects unauthorized access to Trial B4 clinical formulation data. Lab Manager Dr. Omar confidently accuses Lab Intern Sami Malik (s.malik), claiming he saw Sami copying files on LAB-WS-04 at 14:00 UTC and insisting no phishing email was involved. Your capstone mission is to synthesize ALL forensic tools — Email Header Inspector, Log Analyzer, Metadata Inspector, File Integrity Lab (SHA-256), and Chain-of-Custody Viewer — to reconcile contradictory witness statements, reconstruct the true multi-stage intrusion, evaluate a defective USB custody record, and write an evidence-based forensic report.",
+  "learningTopics": [
+    "Comprehensive Multi-Source Correlation",
+    "Contradictory Witness Evaluation",
+    "Phishing + Stale ACL + Integrity Synthesis",
+    "Evidence-Based Reporting Under Uncertainty"
+  ],
+  "objectives": [
+    {
+      "id": "obj-08-1",
+      "text": "Test Dr. Omar's accusation against Sami Malik using LAB-WS-04 logs, badge records, and Lab_Calibration_Profile.txt.",
+      "relatedEvidenceIds": [
+        "EV-08-06",
+        "EV-08-07"
+      ]
+    },
+    {
+      "id": "obj-08-2",
+      "text": "Trace the actual attack chain: spoofed supplier email -> f.alharbi phishing POST -> external VPN login -> stale read permission -> 4.2 MB upload.",
+      "relatedEvidenceIds": [
+        "EV-08-01",
+        "EV-08-02",
+        "EV-08-03",
+        "EV-08-04"
+      ]
+    },
+    {
+      "id": "obj-08-3",
+      "text": "Verify via SHA-256 in the File Integrity Lab that Trial_B4_Formulation_Staging.txt was altered relative to the Master copy.",
+      "relatedEvidenceIds": [
+        "EV-08-05"
+      ]
+    },
+    {
+      "id": "obj-08-4",
+      "text": "Identify the missing acquisition hash on secondary exhibit EX-08-USB in the Chain-of-Custody Viewer.",
+      "relatedEvidenceIds": [
+        "EV-08-08"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-08-EXT",
+      "name": "External Threat Actor (203.0.113.195 / .199)",
+      "role": "Simulated Spear-Phishing & Intrusion Actor",
+      "account": "Spoofed biochem-supply.example; abused f.alharbi",
+      "device": "External IPs 203.0.113.195 & 203.0.113.199",
+      "department": "External",
+      "background": "Harvested Procurement Specialist Fatima Al-Harbi's credentials via spoofed supplier email.",
+      "alibiOrContext": "Authenticated via legacy web-VPN at 11:05 UTC, exfiltrated 4.2 MB, and altered the staging file at 11:21 UTC."
+    },
+    {
+      "id": "SUS-08-FATIMA",
+      "name": "Fatima Al-Harbi",
+      "role": "Procurement Specialist",
+      "account": "f.alharbi",
+      "device": "PROC-WS-02",
+      "department": "Procurement",
+      "background": "Targeted by urgent cold-chain reagent spear-phishing email; unknowingly retained 2025 Trials read access.",
+      "alibiOrContext": "Was in an on-site supplier meeting from 10:50 to 11:45 UTC (confirmed by conference log)."
+    },
+    {
+      "id": "SUS-08-SAMI",
+      "name": "Sami Malik",
+      "role": "Biochemistry Lab Intern",
+      "account": "s.malik",
+      "device": "LAB-WS-04",
+      "department": "Research Lab",
+      "background": "Accused by Lab Manager Dr. Omar after being seen copying a file at 14:02 UTC.",
+      "alibiOrContext": "Logs and Supervisor Nurse/Tech statement confirm he only copied the standard Lab_Calibration_Profile.txt."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-08-01",
+      "name": "Spear-Phishing Supplier Email & Headers (f.alharbi)",
+      "type": "email_header",
+      "categoryLabel": "Email & Headers",
+      "acquiredAt": "2026-12-08T15:10:00+00:00",
+      "source": "MX-GBT-01 Quarantine Export",
+      "description": "Spoofed BioChem Supplier Billing email failing SPF, DKIM, and DMARC.",
+      "integrityStatus": "Verified",
+      "content": "Return-Path: <orders@biochem-supply-portal.example>\nReceived: from relay7.biochem-supply-portal.example (203.0.113.195)\n    by mx.gulf-biotech.example with ESMTPS; Tue, 08 Dec 2026 10:12:04 +0000\nAuthentication-Results: mx.gulf-biotech.example;\n    spf=fail smtp.mailfrom=biochem-supply-portal.example;\n    dkim=fail (body hash did not verify);\n    dmarc=fail (p=none) header.from=biochem-supply.example\nFrom: \"BioChem Supplier Billing\" <invoices@biochem-supply.example>\nTo: Fatima Al-Harbi <f.alharbi@gulf-biotech.example>\nReply-To: verify@biochem-supply-portal.example\nDate: Tue, 08 Dec 2026 10:12:00 +0000\nSubject: Overdue Reagent Shipment #BC-8812 — Confirm Portal Login\nMessage-ID: <bc8812.1012@relay7.biochem-supply-portal.example>\n\nDear Procurement,\nPlease verify your Gulf BioTech SSO credentials to release cold-chain reagent shipment #BC-8812:\nhttps://sso.biochem-supply-portal.example/confirm\n",
+      "sampleFile": {
+        "filename": "Supplier_Phish_Email.eml.txt",
+        "path": "data/evidence/case-08/Supplier_Phish_Email.eml.txt",
+        "sha256": "90ef28e173be0b97c47397fe478f3c7b7461f22922d34ffe429202354f68ff54",
+        "sizeBytes": 906
+      },
+      "relevance": "key",
+      "relevanceNote": "Proves initial social-engineering delivery at 10:12:04 UTC despite Dr. Omar claiming no email was involved."
+    },
+    {
+      "id": "EV-08-02",
+      "name": "Web Proxy & Legacy VPN Authentication Logs",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-12-08T15:15:00+00:00",
+      "source": "SWG-01 & VPN-GBT-01",
+      "description": "Credential POST at 10:19:30 followed by external VPN login from 203.0.113.199 at 11:05:14 UTC.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-08T10:19:30+00:00 | PROXY POST | f.alharbi | PROC-WS-02 -> https://sso.biochem-supply-portal.example/confirm\n2026-12-08T11:05:14+00:00 | VPN LOGIN  | f.alharbi | External IP: 203.0.113.199 | Legacy Web-VPN (No MFA) | Tunnel: 10.88.5.19\nContext: Fatima Al-Harbi was physically in Meeting Room C from 10:50 to 11:45 UTC.",
+      "relevance": "key",
+      "relevanceNote": "Links phishing submission directly to external account takeover while Fatima was in a meeting."
+    },
+    {
+      "id": "EV-08-03",
+      "name": "Trial Share File Access & Permission Audit (BIO-FS-01)",
+      "type": "access_permission",
+      "categoryLabel": "Access & Permissions",
+      "acquiredAt": "2026-12-08T15:20:00+00:00",
+      "source": "BIO-FS-01 ACL & File Audit",
+      "description": "Stale 2025 project permission allowed f.alharbi to read Trial_B4_Formulation_Master.txt and edit Staging.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-08T11:14:22+00:00 | READ | User: f.alharbi | Tunnel IP: 10.88.5.19 | File: \\\\BIO-FS-01\\Trials\\Trial_B4_Formulation_Master.txt\nACL Note: f.alharbi transferred from Clinical Operations to Procurement in Jan 2026, but legacy Trials/Staging permissions were never removed.",
+      "relevance": "key",
+      "relevanceNote": "Explains how a compromised Procurement account reached confidential clinical trial files."
+    },
+    {
+      "id": "EV-08-04",
+      "name": "Perimeter Firewall Egress Summary (FW-EGRESS-01)",
+      "type": "network_summary",
+      "categoryLabel": "Network Summary",
+      "acquiredAt": "2026-12-08T15:25:00+00:00",
+      "source": "FW-EGRESS-01 Flow Collector",
+      "description": "4.2 MB encrypted outbound HTTPS upload from VPN session 10.88.5.19 to 203.0.113.199.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-08T11:18:05+00:00 | HTTPS POST | Src: 10.88.5.19 (f.alharbi VPN) -> Dst: 203.0.113.199 | Bytes Out: 4,404,019 (~4.2 MB)\nLimitation: Payload was TLS-encrypted without SSL inspection, so exact files inside the 4.2 MB archive cannot be inspected directly from flow logs.",
+      "relevance": "key",
+      "relevanceNote": "Strong circumstantial indicator of data exfiltration right after reading Trial B4, while teaching the limitation of encrypted flow logs."
+    },
+    {
+      "id": "EV-08-05",
+      "name": "Trial B4 Master vs. Staging Integrity & Metadata Pair",
+      "type": "file_metadata",
+      "categoryLabel": "File Integrity & Metadata",
+      "acquiredAt": "2026-12-08T15:30:00+00:00",
+      "source": "BIO-FS-01 File Snapshot",
+      "description": "Master reference file and altered staging copy modified at 11:21:40 UTC under f.alharbi.",
+      "integrityStatus": "Hash Mismatch — Inspect in Integrity Lab",
+      "content": "Master SHA-256:  b1ef97e283fba638586e5b3c734b17f7363ede09d6f38bba83a55b8c7380b7e9\nStaging SHA-256: 74dd7fb611a830afe3c06e45f1fb5dc2d14050530c9e7d6b67b59d665baf3991\nModification Time on Staging: 2026-12-08T11:21:40+00:00 (Buffer ratio altered from 14.2 mM to 18.9 mM). Verify both hashes in the File Integrity Lab.",
+      "sampleFile": {
+        "filename": "Trial_B4_Formulation_Staging.txt",
+        "path": "data/evidence/case-08/Trial_B4_Formulation_Staging.txt",
+        "sha256": "74dd7fb611a830afe3c06e45f1fb5dc2d14050530c9e7d6b67b59d665baf3991",
+        "sizeBytes": 230
+      },
+      "relevance": "key",
+      "relevanceNote": "Proves integrity tampering on the staging formulation copy at 11:21:40 UTC (sabotage or anti-forensics; exact intent uncertain)."
+    },
+    {
+      "id": "EV-08-06",
+      "name": "Contradictory Witness Statements (Dr. Omar vs. Lab Tech Maya)",
+      "type": "witness_statement",
+      "categoryLabel": "Witness Statements",
+      "acquiredAt": "2026-12-08T16:00:00+00:00",
+      "source": "Corporate Investigation Interviews",
+      "description": "Conflicting human accounts regarding Intern Sami Malik and the cause of the incident.",
+      "integrityStatus": "Documented (Contradictory — Verify via Logs)",
+      "content": "[Dr. Omar, Lab Manager]: 'I walked past LAB-WS-04 around 14:00 UTC and saw intern Sami Malik copying trial files! Nobody in our company fell for any email scam — this is clearly an intern leak.'\n\n[Maya Al-Naimi, Senior Lab Tech]: 'I asked Sami to copy the standard Lab_Calibration_Profile.txt onto LAB-WS-04 at 14:00 for spectrometer setup. Sami does not even have read permission for the Trials folder!'\n\n[Fatima Al-Harbi]: 'I did receive an urgent supplier email about reagent #BC-8812 at 10:15 and logged in on the link before heading into my 10:50 meeting.'",
+      "relevance": "key",
+      "relevanceNote": "Demonstrates why technical logs override mistaken eyewitness assumptions."
+    },
+    {
+      "id": "EV-08-07",
+      "name": "LAB-WS-04 Intern Calibration Copy & ACL Check (s.malik)",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-12-08T15:35:00+00:00",
+      "source": "LAB-WS-04 Audit Export",
+      "description": "Proves Sami Malik only copied benign Lab_Calibration_Profile.txt and had zero Trials access.",
+      "integrityStatus": "Verified",
+      "content": "2026-12-08T14:02:11+00:00 | COPY | User: s.malik | File: Lab_Calibration_Profile.txt | SHA-256: 25d88b2ff467de6496ae1778ae434626b7efefaaf6fdb35ebf0cb1617468d3bb\nACL Verification: s.malik -> \\\\BIO-FS-01\\Trials\\ = ACCESS DENIED (0 access attempts recorded).",
+      "sampleFile": {
+        "filename": "Lab_Calibration_Profile.txt",
+        "path": "data/evidence/case-08/Lab_Calibration_Profile.txt",
+        "sha256": "25d88b2ff467de6496ae1778ae434626b7efefaaf6fdb35ebf0cb1617468d3bb",
+        "sizeBytes": 112
+      },
+      "relevance": "supporting",
+      "relevanceNote": "Definitively clears Sami Malik and refutes Dr. Omar's mistaken accusation."
+    },
+    {
+      "id": "EV-08-08",
+      "name": "Secondary USB Exhibit Chain-of-Custody (EX-08-USB — Defective)",
+      "type": "chain_of_custody",
+      "categoryLabel": "Chain of Custody",
+      "acquiredAt": "2026-12-08T16:20:00+00:00",
+      "source": "Lab Security Intake",
+      "description": "Custody log for an unlabeled USB found in the breakroom; lacks acquisition hash and write-blocker use.",
+      "integrityStatus": "Defective Custody (Inconclusive Exhibit)",
+      "content": "Dr. Omar handed over an unlabeled USB drive found in the breakroom after opening it on his personal laptop without a write-blocker or hash calculation.\nForensic Impact: Exhibit EX-08-USB is contaminated and inadmissible; exclude it from primary conclusions.",
+      "relevance": "supporting",
+      "relevanceNote": "Tests whether investigators properly exclude contaminated evidence with broken custody."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-08-01",
+        "timestamp": "2026-12-08T10:12:04+00:00",
+        "user": "f.alharbi",
+        "device": "MX-GBT-01",
+        "eventType": "Email Delivery",
+        "outcome": "Warning",
+        "details": "Delivered spoofed supplier email from 203.0.113.195 (SPF=fail, DKIM=fail, DMARC=fail).",
+        "sourceEvidenceId": "EV-08-01"
+      },
+      {
+        "id": "LOG-08-02",
+        "timestamp": "2026-12-08T10:19:30+00:00",
+        "user": "f.alharbi",
+        "device": "PROC-WS-02",
+        "eventType": "Web Proxy POST",
+        "outcome": "Success",
+        "details": "Submitted credentials to https://sso.biochem-supply-portal.example/confirm (203.0.113.195).",
+        "sourceEvidenceId": "EV-08-02"
+      },
+      {
+        "id": "LOG-08-03",
+        "timestamp": "2026-12-08T11:05:14+00:00",
+        "user": "f.alharbi",
+        "device": "VPN-GBT-01",
+        "eventType": "VPN Logon",
+        "outcome": "Success",
+        "details": "External IP 203.0.113.199 authenticated as f.alharbi via legacy web-VPN endpoint.",
+        "sourceEvidenceId": "EV-08-02"
+      },
+      {
+        "id": "LOG-08-04",
+        "timestamp": "2026-12-08T11:14:22+00:00",
+        "user": "f.alharbi",
+        "device": "BIO-FS-01",
+        "eventType": "File Read",
+        "outcome": "Success",
+        "details": "Accessed \\\\BIO-FS-01\\Trials\\Trial_B4_Formulation_Master.txt (stale read permission from 2025 project).",
+        "sourceEvidenceId": "EV-08-03"
+      },
+      {
+        "id": "LOG-08-05",
+        "timestamp": "2026-12-08T11:18:05+00:00",
+        "user": "f.alharbi",
+        "device": "FW-EGRESS-01",
+        "eventType": "Outbound HTTPS Upload",
+        "outcome": "Warning",
+        "details": "4.2 MB encrypted POST transfer from VPN session 10.88.5.19 to 203.0.113.199.",
+        "sourceEvidenceId": "EV-08-04"
+      },
+      {
+        "id": "LOG-08-06",
+        "timestamp": "2026-12-08T11:21:40+00:00",
+        "user": "f.alharbi",
+        "device": "BIO-FS-01",
+        "eventType": "File Modify",
+        "outcome": "Success",
+        "details": "Modified \\\\BIO-FS-01\\Staging\\Trial_B4_Formulation_Staging.txt (buffer ratio changed from 14.2 to 18.9 mM).",
+        "sourceEvidenceId": "EV-08-05"
+      },
+      {
+        "id": "LOG-08-07",
+        "timestamp": "2026-12-08T14:02:11+00:00",
+        "user": "s.malik",
+        "device": "LAB-WS-04",
+        "eventType": "File Copy",
+        "outcome": "Success",
+        "details": "Copied approved Lab_Calibration_Profile.txt to spectrometer utility folder (verified benign calibration task).",
+        "sourceEvidenceId": "EV-08-07"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-08-01",
+        "sourceEvidenceId": "EV-08-05",
+        "filename": "Trial_B4_Formulation_Master.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Formulation Note (.txt)",
+          "fileSizeBytes": 234,
+          "createdAt": "2026-11-30T09:00:00+00:00",
+          "modifiedAt": "2026-12-04T16:15:00+00:00",
+          "sourceLocation": "\\\\BIO-FS-01\\Trials\\Trial_B4_Formulation_Master.txt",
+          "author": "Dr. Omar (o.rashid)",
+          "lastModifiedBy": "Dr. Omar (o.rashid)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Read-only hash snapshot from BIO-FS-01",
+          "analystObservation": "Master file remains unmodified; only read at 11:14:22 UTC.",
+          "isFictionalAnnotation": true
+        }
+      },
+      {
+        "id": "META-08-02",
+        "sourceEvidenceId": "EV-08-05",
+        "filename": "Trial_B4_Formulation_Staging.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Formulation Note (.txt)",
+          "fileSizeBytes": 230,
+          "createdAt": "2026-12-04T16:20:00+00:00",
+          "modifiedAt": "2026-12-08T11:21:40+00:00",
+          "sourceLocation": "\\\\BIO-FS-01\\Staging\\Trial_B4_Formulation_Staging.txt",
+          "author": "Dr. Omar (o.rashid)",
+          "lastModifiedBy": "Fatima Al-Harbi (f.alharbi — compromised VPN session)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Forensic capture from BIO-FS-01 Staging share",
+          "analystObservation": "Buffer ratio changed from 14.2 mM to 18.9 mM during the external VPN session.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [
+      {
+        "id": "EML-08-01",
+        "sourceEvidenceId": "EV-08-01",
+        "subject": "Overdue Reagent Shipment #BC-8812 — Confirm Portal Login",
+        "headers": {
+          "From": "\"BioChem Supplier Billing\" <invoices@biochem-supply.example>",
+          "To": "Fatima Al-Harbi <f.alharbi@gulf-biotech.example>",
+          "Reply-To": "verify@biochem-supply-portal.example",
+          "Return-Path": "<orders@biochem-supply-portal.example>",
+          "Date": "Tue, 08 Dec 2026 10:12:00 +0000",
+          "Message-ID": "<bc8812.1012@relay7.biochem-supply-portal.example>",
+          "Received": [
+            "from relay7.biochem-supply-portal.example (203.0.113.195) by mx.gulf-biotech.example; Tue, 08 Dec 2026 10:12:04 +0000"
+          ],
+          "SPF": "fail (203.0.113.195 unauthorized)",
+          "DKIM": "fail (body hash did not verify)",
+          "DMARC": "fail (p=none allowed delivery)"
+        },
+        "body": "Dear Procurement, Please verify your Gulf BioTech SSO credentials to release cold-chain reagent shipment #BC-8812: https://sso.biochem-supply-portal.example/confirm"
+      }
+    ],
+    "sampleFiles": [
+      {
+        "id": "FILE-08-01",
+        "label": "Master Reference: Trial_B4_Formulation_Master.txt",
+        "filename": "Trial_B4_Formulation_Master.txt",
+        "path": "data/evidence/case-08/Trial_B4_Formulation_Master.txt",
+        "sourceEvidenceId": "EV-08-05",
+        "expectedSha256": "b1ef97e283fba638586e5b3c734b17f7363ede09d6f38bba83a55b8c7380b7e9",
+        "sizeBytes": 234,
+        "description": "Unmodified master formulation file on BIO-FS-01."
+      },
+      {
+        "id": "FILE-08-02",
+        "label": "Altered Staging Copy: Trial_B4_Formulation_Staging.txt",
+        "filename": "Trial_B4_Formulation_Staging.txt",
+        "path": "data/evidence/case-08/Trial_B4_Formulation_Staging.txt",
+        "sourceEvidenceId": "EV-08-05",
+        "expectedSha256": "74dd7fb611a830afe3c06e45f1fb5dc2d14050530c9e7d6b67b59d665baf3991",
+        "sizeBytes": 230,
+        "description": "Staging formulation file modified at 11:21:40 UTC."
+      },
+      {
+        "id": "FILE-08-03",
+        "label": "Intern's Benign File: Lab_Calibration_Profile.txt",
+        "filename": "Lab_Calibration_Profile.txt",
+        "path": "data/evidence/case-08/Lab_Calibration_Profile.txt",
+        "sourceEvidenceId": "EV-08-07",
+        "expectedSha256": "25d88b2ff467de6496ae1778ae434626b7efefaaf6fdb35ebf0cb1617468d3bb",
+        "sizeBytes": 112,
+        "description": "Routine spectrometer calibration profile copied by Sami Malik at 14:02 UTC."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-08-A",
+        "evidenceId": "EV-08-05",
+        "itemDescription": "BIO-FS-01 Master & Staging Snapshots + MX/VPN/Firewall Logs",
+        "hasCustodyGap": false,
+        "gapExplanation": "Properly acquired with read-only exports and SHA-256 verification.",
+        "entries": [
+          {
+            "timestamp": "2026-12-08T15:30:00+00:00",
+            "action": "Forensic Export & Hash",
+            "fromCustodian": "BIO-FS-01 / SIEM",
+            "toCustodian": "Senior Investigator A. Al-Kuwari",
+            "location": "Gulf BioTech Forensics Lab",
+            "sealOrHash": "b1ef97e283fba638...",
+            "notes": "Verified SHA-256 recorded for both Master and Staging files."
+          }
+        ]
+      },
+      {
+        "exhibitId": "EX-08-USB",
+        "evidenceId": "EV-08-08",
+        "itemDescription": "Unlabeled Breakroom USB Drive Handed In by Dr. Omar",
+        "hasCustodyGap": true,
+        "gapExplanation": "CONTAMINATED EXHIBIT: Dr. Omar plugged the unlabeled USB directly into his personal laptop without a hardware write-blocker or acquisition hash before handing it to Security. File access timestamps were altered upon mounting, rendering EX-08-USB forensically unreliable and inconclusive.",
+        "entries": [
+          {
+            "timestamp": "2026-12-08T14:40:00+00:00",
+            "action": "Found & Mounted Without Write-Blocker",
+            "fromCustodian": "Breakroom Table",
+            "toCustodian": "Dr. Omar (Personal Laptop)",
+            "location": "Lab Wing",
+            "sealOrHash": "NONE — Metadata Contaminated",
+            "notes": "Opened directly without forensic imaging or hash logging."
+          },
+          {
+            "timestamp": "2026-12-08T16:20:00+00:00",
+            "action": "Turned In to Security",
+            "fromCustodian": "Dr. Omar",
+            "toCustodian": "Security Intake",
+            "location": "Lab Security Desk",
+            "sealOrHash": "Excluded From Primary Attribution",
+            "notes": "Logged as contaminated secondary item."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-08-01",
+      "timestamp": "2026-12-08T10:12:04+00:00",
+      "label": "Spoofed BioChem supplier phishing email delivered to f.alharbi",
+      "sourceEvidenceId": "EV-08-01",
+      "isKeyEvent": true,
+      "explanation": "Initial phishing delivery (SPF/DKIM/DMARC fail)."
+    },
+    {
+      "id": "TL-08-02",
+      "timestamp": "2026-12-08T10:19:30+00:00",
+      "label": "Fatima Al-Harbi submits SSO credentials to lookalike supplier portal",
+      "sourceEvidenceId": "EV-08-02",
+      "isKeyEvent": true,
+      "explanation": "Credential compromise."
+    },
+    {
+      "id": "TL-08-03",
+      "timestamp": "2026-12-08T11:05:14+00:00",
+      "label": "External IP 203.0.113.199 logs into legacy web-VPN as f.alharbi",
+      "sourceEvidenceId": "EV-08-02",
+      "isKeyEvent": true,
+      "explanation": "Unauthorized remote access while Fatima is in a meeting."
+    },
+    {
+      "id": "TL-08-04",
+      "timestamp": "2026-12-08T11:14:22+00:00",
+      "label": "Compromised session reads Trial_B4_Formulation_Master.txt via stale ACL",
+      "sourceEvidenceId": "EV-08-03",
+      "isKeyEvent": true,
+      "explanation": "Access to restricted clinical trial data."
+    },
+    {
+      "id": "TL-08-05",
+      "timestamp": "2026-12-08T11:18:05+00:00",
+      "label": "4.2 MB encrypted HTTPS POST sent from VPN tunnel to 203.0.113.199",
+      "sourceEvidenceId": "EV-08-04",
+      "isKeyEvent": true,
+      "explanation": "Likely data exfiltration event."
+    },
+    {
+      "id": "TL-08-06",
+      "timestamp": "2026-12-08T11:21:40+00:00",
+      "label": "Trial_B4_Formulation_Staging.txt altered (buffer ratio 14.2 -> 18.9 mM)",
+      "sourceEvidenceId": "EV-08-05",
+      "isKeyEvent": true,
+      "explanation": "Integrity tampering on staging formulation file."
+    },
+    {
+      "id": "TL-08-07",
+      "timestamp": "2026-12-08T14:02:11+00:00",
+      "label": "Intern Sami Malik copies benign Lab_Calibration_Profile.txt",
+      "sourceEvidenceId": "EV-08-07",
+      "isKeyEvent": false,
+      "explanation": "Authorized routine lab task misinterpreted by Dr. Omar."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-08-PHISH",
+        "label": "Spoofed Supplier Email (203.0.113.195)",
+        "type": "email",
+        "evidenceId": "EV-08-01",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "id": "N-08-FATIMA",
+        "label": "f.alharbi (Stale 2025 Trials ACL)",
+        "type": "suspect",
+        "evidenceId": "EV-08-03",
+        "x": 350,
+        "y": 90
+      },
+      {
+        "id": "N-08-IP199",
+        "label": "External IP 203.0.113.199 (Web-VPN)",
+        "type": "event",
+        "evidenceId": "EV-08-02",
+        "x": 630,
+        "y": 90
+      },
+      {
+        "id": "N-08-TRIAL",
+        "label": "Trial B4 Master & Altered Staging",
+        "type": "document",
+        "evidenceId": "EV-08-05",
+        "x": 630,
+        "y": 270
+      },
+      {
+        "id": "N-08-EXFIL",
+        "label": "4.2 MB Encrypted Upload (11:18 UTC)",
+        "type": "event",
+        "evidenceId": "EV-08-04",
+        "x": 350,
+        "y": 270
+      },
+      {
+        "id": "N-08-SAMI",
+        "label": "Sami Malik (Cleared — Calibration Only)",
+        "type": "suspect",
+        "evidenceId": "EV-08-07",
+        "x": 90,
+        "y": 270
+      }
+    ],
+    "starterNodeIds": [
+      "N-08-PHISH",
+      "N-08-TRIAL",
+      "N-08-SAMI"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-08-PHISH",
+        "to": "N-08-FATIMA",
+        "description": "Harvested f.alharbi SSO credentials via spoofed supplier link"
+      },
+      {
+        "from": "N-08-FATIMA",
+        "to": "N-08-IP199",
+        "description": "Compromised credentials used from 203.0.113.199 on legacy web-VPN"
+      },
+      {
+        "from": "N-08-IP199",
+        "to": "N-08-TRIAL",
+        "description": "Read Trial B4 Master via stale ACL and tampered with Staging copy"
+      },
+      {
+        "from": "N-08-IP199",
+        "to": "N-08-EXFIL",
+        "description": "Sent 4.2 MB encrypted HTTPS POST to 203.0.113.199"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Test Dr. Omar's Eyewitness Claim First",
+      "text": "Compare Dr. Omar's statement (EV-08-06) with Maya's statement and LAB-WS-04 audit records (EV-08-07)."
+    },
+    {
+      "level": 2,
+      "title": "Follow Fatima's Credentials End-to-End",
+      "text": "Inspect EV-08-01 in the Email Header Inspector, then follow EV-08-02 -> EV-08-03 -> EV-08-04 -> EV-08-05."
+    },
+    {
+      "level": 3,
+      "title": "Verify Both SHA-256 and Custody Defects",
+      "text": "Hash Master vs Staging in the Integrity Lab, and inspect EX-08-USB in the Chain-of-Custody Viewer."
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "Which synthesis accurately reconciles all technical logs and witness statements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Intern Sami Malik stole Trial B4 at 14:00 UTC as Dr. Omar witnessed."
+        },
+        {
+          "id": "b",
+          "text": "An external actor spear-phished Procurement Specialist f.alharbi (SPF/DKIM/DMARC fail), logged into legacy web-VPN from 203.0.113.199 while Fatima was in a meeting, leveraged her stale 2025 Trials permission to read Trial B4 Master, uploaded 4.2 MB externally, and altered Trial_B4_Formulation_Staging.txt — while Sami Malik was performing a benign calibration task."
+        },
+        {
+          "id": "c",
+          "text": "Fatima Al-Harbi deliberately sabotaged the staging formula during her 11:00 meeting."
+        },
+        {
+          "id": "d",
+          "text": "The contaminated breakroom USB EX-08-USB proves Sami Malik exfiltrated the clinical trial."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "How should the final forensic report handle Dr. Omar's testimony and Exhibit EX-08-USB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trust Dr. Omar over the server logs because he is the Lab Manager."
+        },
+        {
+          "id": "b",
+          "text": "Document objectively that technical logs and ACLs refute Dr. Omar's accusation against Sami Malik, and explicitly exclude contaminated Exhibit EX-08-USB due to lack of write-blocking and acquisition hashing."
+        },
+        {
+          "id": "c",
+          "text": "Discard all email and firewall logs because EX-08-USB had a custody defect."
+        },
+        {
+          "id": "d",
+          "text": "Accuse Dr. Omar of planting the breakroom USB drive."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "What are the exact boundaries of what the verified evidence proves versus leaves uncertain?",
+      "options": [
+        {
+          "id": "full",
+          "text": "It proves the exact identity of the external attacker and every file inside the encrypted 4.2 MB upload."
+        },
+        {
+          "id": "partial",
+          "text": "It strongly proves the spear-phishing vector, unauthorized VPN session, Trial B4 Master read, Staging file alteration (SHA-256), and Sami's innocence — while exact contents of the TLS-encrypted 4.2 MB upload, attacker identity, and motive behind the staging edit remain uncertain."
+        },
+        {
+          "id": "none",
+          "text": "Contradictory witnesses make it impossible to establish any facts."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all legitimate uncertainties and evidence limitations:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Because the 11:18 UTC 4.2 MB HTTPS upload was TLS-encrypted without SSL inspection, its exact file payload cannot be directly inspected from firewall flow logs."
+        },
+        {
+          "id": "u2",
+          "text": "Whether the staging buffer alteration (14.2 -> 18.9 mM) was intentional research sabotage or an anti-forensic distraction cannot be conclusively proven."
+        },
+        {
+          "id": "u3",
+          "text": "Exhibit EX-08-USB was mounted without a write-blocker or acquisition hash, making its forensic provenance inconclusive."
+        },
+        {
+          "id": "u4",
+          "text": "Whether Sami Malik had read permissions on \\\\BIO-FS-01\\Trials\\."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2",
+        "u3"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the highest-priority comprehensive defensive actions:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Disable legacy non-MFA web-VPN, reset f.alharbi's credentials, and enforce DMARC p=quarantine/reject."
+        },
+        {
+          "id": "d2",
+          "text": "Implement role-change access revocation (joiner-mover-leaver governance) to eliminate stale cross-department permissions."
+        },
+        {
+          "id": "d3",
+          "text": "Restore Trial_B4_Formulation_Staging.txt from verified Master/backup hashes and train staff never to plug suspect USBs into personal laptops."
+        },
+        {
+          "id": "d4",
+          "text": "Revoke Sami Malik's internship based on Dr. Omar's initial eyewitness claim."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-08-01",
+      "EV-08-02",
+      "EV-08-03",
+      "EV-08-04",
+      "EV-08-05",
+      "EV-08-06"
+    ],
+    "distractorEvidenceIds": [],
+    "expectedTimelineOrder": [
+      "TL-08-01",
+      "TL-08-02",
+      "TL-08-03",
+      "TL-08-04",
+      "TL-08-05",
+      "TL-08-06"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-08-PHISH",
+        "N-08-FATIMA"
+      ],
+      [
+        "N-08-FATIMA",
+        "N-08-IP199"
+      ],
+      [
+        "N-08-IP199",
+        "N-08-TRIAL"
+      ],
+      [
+        "N-08-IP199",
+        "N-08-EXFIL"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Spear-Phishing Account Takeover Exploiting Stale Permissions, Encrypted Egress & Staging Sabotage",
+    "walkthrough": [
+      "Technical logs (EV-08-07) and Maya's testimony refute Dr. Omar's accusation: intern Sami Malik lacked Trials permissions and only copied benign Lab_Calibration_Profile.txt at 14:02 UTC.",
+      "Email headers (EV-08-01) expose a spoofed BioChem supplier phishing email delivered to Fatima Al-Harbi at 10:12:04 UTC (SPF/DKIM/DMARC all failed under p=none).",
+      "Proxy and VPN logs (EV-08-02) trace Fatima's 10:19:30 credential submission to an external legacy web-VPN login from 203.0.113.199 at 11:05:14 UTC while Fatima was physically in Meeting Room C.",
+      "Because Fatima's 2025 Trials ACL was never revoked after transferring to Procurement (EV-08-03), the external actor read Trial_B4_Formulation_Master.txt at 11:14:22, uploaded 4.2 MB encrypted to 203.0.113.199 at 11:18:05 (EV-08-04), and altered Trial_B4_Formulation_Staging.txt at 11:21:40 (confirmed by SHA-256 mismatch in EV-08-05).",
+      "Secondary USB exhibit EX-08-USB must be excluded because Dr. Omar mounted it without write-blocking or hashing (EV-08-08)."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Intern Sami Malik leaking files — disproved by ACLs, hash of Lab_Calibration_Profile.txt, and Maya's statement.",
+      "Fatima Al-Harbi acting maliciously — contradicted by phishing email, proxy POST, external IP 203.0.113.199, and her meeting attendance."
+    ],
+    "evidenceLimitations": [
+      "TLS-encrypted 4.2 MB egress flow prevents inspecting exact uploaded file contents directly from firewall logs.",
+      "Contaminated breakroom USB EX-08-USB cannot support conclusions.",
+      "Attacker's motive for changing 14.2 mM to 18.9 mM (sabotage vs distraction) cannot be proven from logs alone."
+    ],
+    "learningRecommendations": [
+      "Always verify eyewitness accounts against objective technical artifacts and permissions.",
+      "Combine email forensics, authentication triage, ACL audits, SHA-256 hashing, and chain-of-custody hygiene into one coherent, bounded narrative."
+    ]
+  }
+}

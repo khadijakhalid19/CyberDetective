@@ -1,0 +1,13 @@
+TIMESTAMP | USER | DEVICE | EVENT_TYPE | OUTCOME | DETAILS
+--------------------------------------------------------------------------------------------
+2026-11-12T08:32:14+03:00 | n.almansoor | FIN-WS-014 | Interactive Logon | Success | Workstation login via domain credential (LogonID 0x4A910).
+2026-11-12T16:30:05+03:00 | n.almansoor | FIN-WS-014 | File Modify | Success | Saved Q4_Port_Tariff_Strategy.txt to \\FS-FIN-01\Confidential\Pricing.
+2026-11-12T18:10:22+03:00 | n.almansoor | BADGE-GATE-MAIN | Physical Badge Exit | Success | Employee badge #MML-2041 exited HQ Main Lobby Security Gate.
+2026-11-12T18:12:00+03:00 | n.almansoor | FIN-WS-014 | Session State | Info | Idle screen-lock policy disabled by temporary presentation exemption; session remained unlocked.
+2026-11-12T18:36:40+03:00 | t.farouk | BADGE-DOOR-FL3 | Physical Badge Entry | Success | Contractor badge #CON-088 entered Floor 3 Finance Wing (after-hours printer maintenance ticket closed at 17:30).
+2026-11-12T18:41:18+03:00 | n.almansoor | FIN-WS-014 | USB Device Mount | Success | Removable volume E: mounted — Kingston DataTraveler 3.0 (Serial: KDT-8841A-SIM).
+2026-11-12T18:42:51+03:00 | n.almansoor | FIN-WS-014 | File Copy | Success | Copied Q4_Port_Tariff_Strategy.txt (441 bytes) from \\FS-FIN-01\Confidential\Pricing to E:\Export\Q4_Port_Tariff_Strategy.txt.
+2026-11-12T18:44:09+03:00 | n.almansoor | FIN-WS-014 | USB Device Eject | Success | Removable volume E: safely removed (Serial: KDT-8841A-SIM).
+2026-11-12T18:51:04+03:00 | t.farouk | BADGE-DOOR-FL3 | Physical Badge Exit | Success | Contractor badge #CON-088 exited Floor 3 Finance Wing.
+2026-11-12T19:00:02+03:00 | svc_backup | FS-FIN-01 | Scheduled Backup | Success | Nightly incremental backup of Finance share completed without errors.
+2026-11-12T14:20:11+03:00 | a.hassan | FIN-WS-009 | File Read | Success | Opened Public_Port_Schedule.txt from public intranet share.

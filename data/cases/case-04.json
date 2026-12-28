@@ -1,0 +1,611 @@
+{
+  "id": "case-04",
+  "number": "04",
+  "title": "The Silent USB",
+  "subtitle": "Correlating Dual Removable Media Devices on a Shared CAD Workstation",
+  "isTutorial": false,
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "organization": {
+    "name": "Oasis Architectural Studio",
+    "domain": "oasis-arch.example",
+    "sector": "Architecture & Civil Design",
+    "fictionalNotice": "All studio files, USB serial numbers, and staff names are fictional."
+  },
+  "timezone": "UTC+03:00",
+  "timezoneOffset": "+03:00",
+  "incidentDate": "2026-11-24",
+  "summary": "Two different USB drives connected to the same CAD workstation on the afternoon confidential civic tender files were copied.",
+  "briefing": "Oasis Architectural Studio received an industry rumor that details from its confidential Al-Waha Civic Pavilion tender specification might have leaked. IT noticed USB activity on shared workstation CAD-WS-09 and flagged Senior Architect Karim Salem because he plugged in a SanDisk USB drive at 13:15. Investigate all USB device serial numbers, file transfer directions, user logon records, and studio schedules to determine which USB device copied confidential data — and what endpoint logs can and cannot prove about the rumor.",
+  "learningTopics": [
+    "USB Serial Number Correlation",
+    "Transfer Direction Analysis",
+    "File Access History",
+    "Scope Limits of Endpoint Evidence"
+  ],
+  "objectives": [
+    {
+      "id": "obj-04-1",
+      "text": "Distinguish between the two USB devices connected to CAD-WS-09 by serial number and timestamp.",
+      "relatedEvidenceIds": [
+        "EV-04-01",
+        "EV-04-02"
+      ]
+    },
+    {
+      "id": "obj-04-2",
+      "text": "Correlate interactive user logon records with each USB mount window.",
+      "relatedEvidenceIds": [
+        "EV-04-01",
+        "EV-04-03"
+      ]
+    },
+    {
+      "id": "obj-04-3",
+      "text": "Verify the SHA-256 hash of the recovered Verbatim copy against the original tender specification.",
+      "relatedEvidenceIds": [
+        "EV-04-04"
+      ]
+    },
+    {
+      "id": "obj-04-4",
+      "text": "Recognize that local USB copy logs do not by themselves prove external transmission to a competitor.",
+      "relatedEvidenceIds": [
+        "EV-04-05"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-04-KARIM",
+      "name": "Karim Salem",
+      "role": "Senior Architect",
+      "account": "k.salem",
+      "device": "CAD-WS-09 (Shared)",
+      "department": "Design Leadership",
+      "background": "Connected SanDisk Cruzer (SDC-4402B-SIM) at 13:15 to load material textures.",
+      "alibiOrContext": "Was presenting in Client Review Room B from 16:00 to 17:15 UTC+03:00."
+    },
+    {
+      "id": "SUS-04-YOUSSEF",
+      "name": "Youssef Darwish",
+      "role": "Junior CAD Drafter",
+      "account": "y.darwish",
+      "device": "CAD-WS-09 (Shared)",
+      "department": "Drafting",
+      "background": "Logged into CAD-WS-09 at 16:35 to plot drawings; mounted Verbatim USB (VBM-9917X-SIM).",
+      "alibiOrContext": "Claims he only copied a public drawing to work from home; had no authorization to copy tender specs."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-04-01",
+      "name": "USB Device History Registry Export (CAD-WS-09)",
+      "type": "usb_record",
+      "categoryLabel": "USB Record",
+      "acquiredAt": "2026-11-25T09:00:00+03:00",
+      "source": "CAD-WS-09 USBSTOR & MountPoints2",
+      "description": "Two distinct USB mass storage devices mounted on CAD-WS-09 on 24 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "1) SanDisk Cruzer Blade | Serial: SDC-4402B-SIM | Mount: 13:15:08 | Eject: 13:21:00 | User: k.salem\n2) Verbatim Store'n'Go | Serial: VBM-9917X-SIM | Mount: 16:40:25 | Eject: 16:46:19 | User: y.darwish",
+      "relevance": "key",
+      "relevanceNote": "Proves two separate USB devices with unique serial numbers were connected at different times under different users."
+    },
+    {
+      "id": "EV-04-02",
+      "name": "Workstation File Transfer Audit (CAD-WS-09)",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-11-25T09:10:00+03:00",
+      "source": "Endpoint File Monitor",
+      "description": "File copy direction and target paths for removable volume E:.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-24T13:17:40+03:00 | INBOUND  | k.salem   | E:\\VendorPack\\Stone_Textures_Ref.txt -> C:\\Studio\\Textures\\Stone_Textures_Ref.txt\n2026-11-24T16:44:02+03:00 | OUTBOUND | y.darwish | \\\\CAD-SRV-01\\Tenders\\Civic_Pavilion_Structural_Spec.txt -> E:\\Drafts\\Civic_Pavilion_Structural_Spec.txt",
+      "relevance": "key",
+      "relevanceNote": "Clears Karim's inbound texture copy and proves outbound copy of the confidential tender spec occurred at 16:44:02 under y.darwish."
+    },
+    {
+      "id": "EV-04-03",
+      "name": "CAD-WS-09 Logon & Studio Meeting Calendar",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-11-25T09:15:00+03:00",
+      "source": "Active Directory & Studio Calendar",
+      "description": "Interactive login events for CAD-WS-09 and conference room attendance.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-24T16:00:00+03:00 | Calendar: Karim Salem checked into Client Review Room B (confirmed by 4 attendees until 17:15).\n2026-11-24T16:35:12+03:00 | Interactive Logon | CAD-WS-09 | User: y.darwish | Auth: Smartcard + PIN | Status: Success",
+      "relevance": "key",
+      "relevanceNote": "Confirms smartcard-authenticated logon by y.darwish while Karim was in a client review."
+    },
+    {
+      "id": "EV-04-04",
+      "name": "Tender Specification & Verbatim Copy Metadata",
+      "type": "file_metadata",
+      "categoryLabel": "File Metadata",
+      "acquiredAt": "2026-11-25T09:30:00+03:00",
+      "source": "CAD-SRV-01 & Turned-In Verbatim USB",
+      "description": "Original tender document and file inspected from Youssef's desk drawer Verbatim USB (VBM-9917X-SIM).",
+      "integrityStatus": "Verified",
+      "content": "Original Server File: Civic_Pavilion_Structural_Spec.txt (SHA-256: b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f)\nCompare with Verbatim_Recovered_Spec.txt in the File Integrity Laboratory.",
+      "sampleFile": {
+        "filename": "Civic_Pavilion_Structural_Spec.txt",
+        "path": "data/evidence/case-04/Civic_Pavilion_Structural_Spec.txt",
+        "sha256": "b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f",
+        "sizeBytes": 241
+      },
+      "relevance": "supporting",
+      "relevanceNote": "Cryptographically links the recovered Verbatim file to the restricted tender spec."
+    },
+    {
+      "id": "EV-04-05",
+      "name": "Witness Statements & External Leak Context",
+      "type": "witness_statement",
+      "categoryLabel": "Witness Statement",
+      "acquiredAt": "2026-11-25T10:00:00+03:00",
+      "source": "Studio HR & Management Notes",
+      "description": "Statements from Youssef Darwish and Managing Partner regarding the competitor rumor.",
+      "integrityStatus": "Documented",
+      "content": "[Youssef Darwish]: 'I copied the file onto my Verbatim USB so I could study the structural layout at home over the weekend. I did not share it with any competitor.'\n\n[Managing Partner]: 'The competitor rumor came from an informal coffee conversation; we have no documentary evidence that any competitor actually possesses our file.'",
+      "relevance": "key",
+      "relevanceNote": "Highlights a vital forensic distinction: unauthorized policy-violating copy is proven, but intentional external espionage/competitor disclosure is NOT proven by these artifacts."
+    },
+    {
+      "id": "EV-04-06",
+      "name": "Plotter Print Queue Summary",
+      "type": "document",
+      "categoryLabel": "Printer Log",
+      "acquiredAt": "2026-11-25T09:20:00+03:00",
+      "source": "PLOTTER-A1",
+      "description": "Routine A1 architectural sheet printing jobs from 24 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-24T16:38:00+03:00 | User: y.darwish | Printed: Site_Elevation_Sheet_02.pdf (Approved).",
+      "relevance": "distractor",
+      "relevanceNote": "Benign print job showing why Youssef was legitimately at the plotting workstation, unrelated to the USB copy."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-04-01",
+        "timestamp": "2026-11-24T13:15:08+03:00",
+        "user": "k.salem",
+        "device": "CAD-WS-09",
+        "eventType": "USB Device Mount",
+        "outcome": "Success",
+        "details": "SanDisk Cruzer Blade (Serial: SDC-4402B-SIM) mounted as E:.",
+        "sourceEvidenceId": "EV-04-01"
+      },
+      {
+        "id": "LOG-04-02",
+        "timestamp": "2026-11-24T13:17:40+03:00",
+        "user": "k.salem",
+        "device": "CAD-WS-09",
+        "eventType": "File Copy",
+        "outcome": "Success",
+        "details": "Copied Stone_Textures_Ref.txt FROM E:\\VendorPack TO C:\\Studio\\Textures (inbound read only).",
+        "sourceEvidenceId": "EV-04-02"
+      },
+      {
+        "id": "LOG-04-03",
+        "timestamp": "2026-11-24T13:21:00+03:00",
+        "user": "k.salem",
+        "device": "CAD-WS-09",
+        "eventType": "USB Device Eject",
+        "outcome": "Success",
+        "details": "SanDisk Cruzer Blade (Serial: SDC-4402B-SIM) ejected cleanly.",
+        "sourceEvidenceId": "EV-04-01"
+      },
+      {
+        "id": "LOG-04-04",
+        "timestamp": "2026-11-24T16:35:12+03:00",
+        "user": "y.darwish",
+        "device": "CAD-WS-09",
+        "eventType": "Interactive Logon",
+        "outcome": "Success",
+        "details": "Logged into shared CAD plotting workstation while k.salem was in Client Review Room B (16:00-17:15).",
+        "sourceEvidenceId": "EV-04-03"
+      },
+      {
+        "id": "LOG-04-05",
+        "timestamp": "2026-11-24T16:40:25+03:00",
+        "user": "y.darwish",
+        "device": "CAD-WS-09",
+        "eventType": "USB Device Mount",
+        "outcome": "Success",
+        "details": "Verbatim Store'n'Go (Serial: VBM-9917X-SIM) mounted as E:.",
+        "sourceEvidenceId": "EV-04-01"
+      },
+      {
+        "id": "LOG-04-06",
+        "timestamp": "2026-11-24T16:44:02+03:00",
+        "user": "y.darwish",
+        "device": "CAD-WS-09",
+        "eventType": "File Copy",
+        "outcome": "Success",
+        "details": "Copied Civic_Pavilion_Structural_Spec.txt TO E:\\Drafts\\Civic_Pavilion_Structural_Spec.txt.",
+        "sourceEvidenceId": "EV-04-02"
+      },
+      {
+        "id": "LOG-04-07",
+        "timestamp": "2026-11-24T16:46:19+03:00",
+        "user": "y.darwish",
+        "device": "CAD-WS-09",
+        "eventType": "USB Device Eject",
+        "outcome": "Success",
+        "details": "Verbatim Store'n'Go (Serial: VBM-9917X-SIM) ejected after 5m 54s.",
+        "sourceEvidenceId": "EV-04-01"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-04-01",
+        "sourceEvidenceId": "EV-04-04",
+        "filename": "Civic_Pavilion_Structural_Spec.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Specification (.txt)",
+          "fileSizeBytes": 241,
+          "createdAt": "2026-11-15T09:40:00+03:00",
+          "modifiedAt": "2026-11-23T17:10:00+03:00",
+          "sourceLocation": "\\\\CAD-SRV-01\\Tenders\\Civic_Pavilion_Structural_Spec.txt",
+          "author": "Karim Salem (k.salem)",
+          "lastModifiedBy": "Karim Salem (k.salem)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Logical copy from CAD-SRV-01",
+          "analystObservation": "Restricted to Principal Architects by policy, yet NTFS permissions allowed Drafting read access.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [],
+    "sampleFiles": [
+      {
+        "id": "FILE-04-01",
+        "label": "Original Server File: Civic_Pavilion_Structural_Spec.txt",
+        "filename": "Civic_Pavilion_Structural_Spec.txt",
+        "path": "data/evidence/case-04/Civic_Pavilion_Structural_Spec.txt",
+        "sourceEvidenceId": "EV-04-04",
+        "expectedSha256": "b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f",
+        "sizeBytes": 241,
+        "description": "Restricted civic pavilion structural specification on CAD-SRV-01."
+      },
+      {
+        "id": "FILE-04-02",
+        "label": "Verbatim USB Copy: Verbatim_Recovered_Spec.txt",
+        "filename": "Verbatim_Recovered_Spec.txt",
+        "path": "data/evidence/case-04/Verbatim_Recovered_Spec.txt",
+        "sourceEvidenceId": "EV-04-04",
+        "expectedSha256": "b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f",
+        "sizeBytes": 241,
+        "description": "File located on Verbatim USB drive VBM-9917X-SIM."
+      },
+      {
+        "id": "FILE-04-03",
+        "label": "Benign Texture File: Stone_Textures_Ref.txt",
+        "filename": "Stone_Textures_Ref.txt",
+        "path": "data/evidence/case-04/Stone_Textures_Ref.txt",
+        "sourceEvidenceId": "EV-04-02",
+        "expectedSha256": "eb32c5154cdb270fee9ba033554912ac0b9b2b9ea630142f72038224ace69a6f",
+        "sizeBytes": 89,
+        "description": "Non-sensitive vendor material list copied inbound by Karim Salem."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-04-A",
+        "evidenceId": "EV-04-04",
+        "itemDescription": "Verbatim Store'n'Go USB (VBM-9917X-SIM) & CAD-WS-09 Registry Export",
+        "hasCustodyGap": false,
+        "gapExplanation": "Write-blocked imaging and signed custody chain verified.",
+        "entries": [
+          {
+            "timestamp": "2026-11-25T09:00:00+03:00",
+            "action": "Seized & Write-Blocked",
+            "fromCustodian": "Studio HR Custody",
+            "toCustodian": "Forensic Analyst H. Al-Marri",
+            "location": "Oasis Studio Lab",
+            "sealOrHash": "b02686ecb3b60f8e...",
+            "notes": "Hardware write-blocker used prior to logical hash calculation."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-04-01",
+      "timestamp": "2026-11-24T13:17:40+03:00",
+      "label": "Karim Salem copies Stone_Textures_Ref.txt INBOUND from SanDisk USB",
+      "sourceEvidenceId": "EV-04-02",
+      "isKeyEvent": false,
+      "explanation": "Benign inbound texture import."
+    },
+    {
+      "id": "TL-04-02",
+      "timestamp": "2026-11-24T16:35:12+03:00",
+      "label": "Youssef Darwish logs into CAD-WS-09 via Smartcard + PIN",
+      "sourceEvidenceId": "EV-04-03",
+      "isKeyEvent": true,
+      "explanation": "Establishes authenticated user session on CAD-WS-09."
+    },
+    {
+      "id": "TL-04-03",
+      "timestamp": "2026-11-24T16:40:25+03:00",
+      "label": "Verbatim USB (VBM-9917X-SIM) mounted as E: on CAD-WS-09",
+      "sourceEvidenceId": "EV-04-01",
+      "isKeyEvent": true,
+      "explanation": "Insertion of the second removable device."
+    },
+    {
+      "id": "TL-04-04",
+      "timestamp": "2026-11-24T16:44:02+03:00",
+      "label": "Civic_Pavilion_Structural_Spec.txt copied OUTBOUND to E:\\Drafts",
+      "sourceEvidenceId": "EV-04-02",
+      "isKeyEvent": true,
+      "explanation": "Unauthorized outbound copy of restricted tender document."
+    },
+    {
+      "id": "TL-04-05",
+      "timestamp": "2026-11-24T16:46:19+03:00",
+      "label": "Verbatim USB (VBM-9917X-SIM) ejected from CAD-WS-09",
+      "sourceEvidenceId": "EV-04-01",
+      "isKeyEvent": true,
+      "explanation": "Removal of USB containing copied tender file."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-04-YOUSSEF",
+        "label": "Youssef Darwish (y.darwish)",
+        "type": "suspect",
+        "evidenceId": "EV-04-03",
+        "x": 110,
+        "y": 100
+      },
+      {
+        "id": "N-04-CAD09",
+        "label": "Workstation CAD-WS-09",
+        "type": "device",
+        "evidenceId": "EV-04-01",
+        "x": 370,
+        "y": 100
+      },
+      {
+        "id": "N-04-VBM",
+        "label": "Verbatim USB (VBM-9917X-SIM)",
+        "type": "evidence",
+        "evidenceId": "EV-04-01",
+        "x": 630,
+        "y": 100
+      },
+      {
+        "id": "N-04-SPEC",
+        "label": "Civic_Pavilion_Structural_Spec.txt",
+        "type": "document",
+        "evidenceId": "EV-04-02",
+        "x": 630,
+        "y": 280
+      },
+      {
+        "id": "N-04-KARIM",
+        "label": "Karim Salem (SanDisk Inbound Only)",
+        "type": "suspect",
+        "evidenceId": "EV-04-02",
+        "x": 110,
+        "y": 280
+      }
+    ],
+    "starterNodeIds": [
+      "N-04-CAD09",
+      "N-04-VBM",
+      "N-04-SPEC"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-04-YOUSSEF",
+        "to": "N-04-CAD09",
+        "description": "Authenticated via Smartcard + PIN at 16:35"
+      },
+      {
+        "from": "N-04-CAD09",
+        "to": "N-04-VBM",
+        "description": "Mounted Verbatim USB at 16:40"
+      },
+      {
+        "from": "N-04-VBM",
+        "to": "N-04-SPEC",
+        "description": "Received outbound copy of tender specification"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Compare Both USB Serial Numbers",
+      "text": "Look at EV-04-01 and EV-04-02 together: one USB was an inbound copy of textures, the other was an outbound copy of the tender spec."
+    },
+    {
+      "level": 2,
+      "title": "Verify Smartcard Logon",
+      "text": "Unlike Case 01, check how y.darwish logged into CAD-WS-09 in EV-04-03."
+    },
+    {
+      "level": 3,
+      "title": "Separate Policy Violation from Espionage",
+      "text": "Read EV-04-05 carefully: does an outbound USB copy automatically prove the file was handed to a competitor?"
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "What does the forensic evidence prove occurred on CAD-WS-09?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Karim Salem copied the tender specification onto his SanDisk USB drive at 13:17."
+        },
+        {
+          "id": "b",
+          "text": "Youssef Darwish logged into CAD-WS-09 with Smartcard + PIN at 16:35 and copied Civic_Pavilion_Structural_Spec.txt outbound onto a Verbatim USB drive (VBM-9917X-SIM) at 16:44."
+        },
+        {
+          "id": "c",
+          "text": "Both Karim and Youssef collaborated to copy the tender file."
+        },
+        {
+          "id": "d",
+          "text": "No confidential files were copied to any removable drive."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "How should the investigator evaluate the competitor leak rumor alongside Youssef's explanation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The USB copy proves Youssef sold the tender document to a competitor."
+        },
+        {
+          "id": "b",
+          "text": "Unauthorized copying of a restricted file to personal removable media is verified, but endpoint logs alone cannot confirm whether Youssef intended self-study or external disclosure to a competitor."
+        },
+        {
+          "id": "c",
+          "text": "Because Youssef says he wanted to study at home, no policy violation occurred."
+        },
+        {
+          "id": "d",
+          "text": "Karim's SanDisk drive is equally suspect because it also connected to CAD-WS-09."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the evidence sufficient to prove external disclosure to a competitor?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — copying a file to a USB drive proves external disclosure."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — unauthorized internal copying to USB VBM-9917X-SIM is proven, but external transmission or competitor possession is NOT established by the available evidence."
+        },
+        {
+          "id": "none",
+          "text": "No — neither copying nor device connection is proven."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties or scope limitations:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Whether the Verbatim USB drive was connected to any external or home computer after leaving the studio is unknown without examining external devices."
+        },
+        {
+          "id": "u2",
+          "text": "The competitor rumor is unverified hearsay with no documentary proof that any competitor holds the document."
+        },
+        {
+          "id": "u3",
+          "text": "Which USB drive serial number received the outbound copy on CAD-WS-09."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the most effective defensive controls:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Apply least-privilege NTFS permissions on \\\\CAD-SRV-01\\Tenders so junior drafters cannot access restricted principal tender folders."
+        },
+        {
+          "id": "d2",
+          "text": "Implement removable storage policy allowing read-only approved media or blocking unencrypted personal USB writes."
+        },
+        {
+          "id": "d3",
+          "text": "Provide clear remote-access alternatives and staff training on handling confidential tender data."
+        },
+        {
+          "id": "d4",
+          "text": "Blame the first employee listed in USB history without checking transfer direction."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-04-01",
+      "EV-04-02",
+      "EV-04-03",
+      "EV-04-04",
+      "EV-04-05"
+    ],
+    "distractorEvidenceIds": [
+      "EV-04-06"
+    ],
+    "expectedTimelineOrder": [
+      "TL-04-02",
+      "TL-04-03",
+      "TL-04-04",
+      "TL-04-05"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-04-YOUSSEF",
+        "N-04-CAD09"
+      ],
+      [
+        "N-04-CAD09",
+        "N-04-VBM"
+      ],
+      [
+        "N-04-VBM",
+        "N-04-SPEC"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Unauthorized Outbound USB Copy Isolated by Serial Number — External Leak Unproven",
+    "walkthrough": [
+      "USB registry logs (EV-04-01) and transfer direction logs (EV-04-02) clear Karim Salem: his SanDisk drive (SDC-4402B-SIM) only copied non-sensitive textures inbound at 13:17.",
+      "At 16:35, Youssef Darwish authenticated to CAD-WS-09 with Smartcard + PIN while Karim was in Client Review Room B.",
+      "At 16:40, Verbatim USB VBM-9917X-SIM mounted and received an outbound copy of Civic_Pavilion_Structural_Spec.txt at 16:44:02, cryptographically matched via SHA-256.",
+      "However, forensic rigor requires distinguishing a proven internal policy violation (unauthorized USB copy) from an unproven external competitor leak."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Karim Salem copying files earlier — disproved by inbound-only transfer direction and benign file content.",
+      "Employee taking work home to study without malicious intent — plausible alternative explanation for intent, though still an unauthorized data-handling violation."
+    ],
+    "evidenceLimitations": [
+      "Endpoint logs cannot show what happened to the USB drive outside the corporate network.",
+      "No documentary evidence corroborates the informal competitor rumor."
+    ],
+    "learningRecommendations": [
+      "Always check USB serial numbers, mount timestamps, and file copy direction.",
+      "Never conflate unauthorized copying with proven external espionage unless corroborated."
+    ]
+  }
+}

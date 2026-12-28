@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "1.0.0",
+  "disclaimer": "All organizations, individuals, domains (.example), IP addresses (RFC 1918 / RFC 5737), and forensic artifacts in CyberDetective are completely fictional and synthetic.",
+  "caseCount": 8,
+  "cases": [
+    {
+      "id": "case-01",
+      "number": "01",
+      "title": "The Missing File",
+      "subtitle": "Unauthorized Copy of Q4 Port Tariff Strategy",
+      "isTutorial": true,
+      "difficulty": "Beginner",
+      "estimatedMinutes": 15,
+      "organization": "Meridian Maritime Logistics",
+      "sector": "Maritime Shipping & Port Operations",
+      "timezone": "UTC+03:00",
+      "incidentDate": "2026-11-12",
+      "summary": "A confidential Q4 port tariff proposal was copied to a removable USB drive from a Finance workstation after business hours.",
+      "learningTopics": [
+        "Authentication Logs",
+        "File Activity Records",
+        "Removable Storage Evidence",
+        "Event Correlation",
+        "Alternative Explanations"
+      ],
+      "evidenceCount": 9,
+      "suspectCount": 3,
+      "caseFile": "data/cases/case-01.json"
+    },
+    {
+      "id": "case-02",
+      "number": "02",
+      "title": "The Suspicious Email",
+      "subtitle": "Spoofed Executive Payroll Notice & Legacy Portal Sign-In",
+      "isTutorial": false,
+      "difficulty": "Beginner",
+      "estimatedMinutes": 15,
+      "organization": "Crescent Health Clinic Network",
+      "sector": "Healthcare Administration",
+      "timezone": "UTC",
+      "incidentDate": "2026-11-17",
+      "summary": "An HR coordinator reported an urgent payroll email appearing to come from the CFO, followed minutes later by an external portal login.",
+      "learningTopics": [
+        "Email Header Forensics",
+        "SPF / DKIM / DMARC",
+        "Phishing Indicators",
+        "Sender Verification",
+        "Incident Documentation"
+      ],
+      "evidenceCount": 7,
+      "suspectCount": 3,
+      "caseFile": "data/cases/case-02.json"
+    },
+    {
+      "id": "case-03",
+      "number": "03",
+      "title": "Midnight Login",
+      "subtitle": "After-Hours Authentication Triage & Alternative Explanations",
+      "isTutorial": false,
+      "difficulty": "Beginner",
+      "estimatedMinutes": 20,
+      "organization": "Al-Noor Energy Research Lab",
+      "sector": "Renewable Energy Research",
+      "timezone": "UTC+03:00",
+      "incidentDate": "2026-11-21",
+      "summary": "Three different accounts authenticated outside normal working hours — separate benign maintenance and approved overtime from genuine unauthorized access.",
+      "learningTopics": [
+        "Authentication Log Triage",
+        "Access Records",
+        "False-Positive Filtering",
+        "Alternative Explanations"
+      ],
+      "evidenceCount": 5,
+      "suspectCount": 3,
+      "caseFile": "data/cases/case-03.json"
+    },
+    {
+      "id": "case-04",
+      "number": "04",
+      "title": "The Silent USB",
+      "subtitle": "Correlating Dual Removable Media Devices on a Shared CAD Workstation",
+      "isTutorial": false,
+      "difficulty": "Intermediate",
+      "estimatedMinutes": 20,
+      "organization": "Oasis Architectural Studio",
+      "sector": "Architecture & Civil Design",
+      "timezone": "UTC+03:00",
+      "incidentDate": "2026-11-24",
+      "summary": "Two different USB drives connected to the same CAD workstation on the afternoon confidential civic tender files were copied.",
+      "learningTopics": [
+        "USB Serial Number Correlation",
+        "Transfer Direction Analysis",
+        "File Access History",
+        "Scope Limits of Endpoint Evidence"
+      ],
+      "evidenceCount": 6,
+      "suspectCount": 2,
+      "caseFile": "data/cases/case-04.json"
+    },
+    {
+      "id": "case-05",
+      "number": "05",
+      "title": "Altered Evidence",
+      "subtitle": "Document Integrity Verification, Metadata & Broken Chain of Custody",
+      "isTutorial": false,
+      "difficulty": "Intermediate",
+      "estimatedMinutes": 20,
+      "organization": "Horizon Procurement Authority",
+      "sector": "Public Procurement & Audit",
+      "timezone": "UTC",
+      "incidentDate": "2026-11-28",
+      "summary": "Two copies of a tender evaluation award document display conflicting winner scores, and one seized exhibit suffers a 4-hour chain-of-custody gap.",
+      "learningTopics": [
+        "SHA-256 Cryptographic Hashing",
+        "File Integrity Verification",
+        "Document Metadata Analysis",
+        "Chain of Custody Gaps"
+      ],
+      "evidenceCount": 5,
+      "suspectCount": 2,
+      "caseFile": "data/cases/case-05.json"
+    },
+    {
+      "id": "case-06",
+      "number": "06",
+      "title": "The Data Leak",
+      "subtitle": "Resisting Confirmation Bias: Departing Employee vs. Misconfigured Permissions",
+      "isTutorial": false,
+      "difficulty": "Intermediate",
+      "estimatedMinutes": 25,
+      "organization": "Pearl Financial Advisory",
+      "sector": "Financial Advisory (Fictional)",
+      "timezone": "UTC",
+      "incidentDate": "2026-12-01",
+      "summary": "A confidential Tier-1 client summary surfaced externally; management suspects a departing analyst, but permission and cloud logs reveal a different story.",
+      "learningTopics": [
+        "Insider Risk Triage",
+        "Access Permission Audits",
+        "Confirmation Bias Prevention",
+        "Multi-Source Data Correlation"
+      ],
+      "evidenceCount": 6,
+      "suspectCount": 3,
+      "caseFile": "data/cases/case-06.json"
+    },
+    {
+      "id": "case-07",
+      "number": "07",
+      "title": "Locked Down",
+      "subtitle": "Defensive Ransomware Incident Investigation, Preservation & Recovery",
+      "isTutorial": false,
+      "difficulty": "Advanced",
+      "estimatedMinutes": 25,
+      "organization": "Red Sea Manufacturing Corp",
+      "sector": "Industrial Manufacturing (Fictional)",
+      "timezone": "UTC+03:00",
+      "incidentDate": "2026-12-05",
+      "summary": "A simulated ransomware event locked production file shares on MFG-FILE-01; reconstruct the intrusion chain, protect volatile evidence, and prioritize safe recovery.",
+      "learningTopics": [
+        "Defensive Ransomware Investigation",
+        "Volatile Evidence Preservation",
+        "Containment & Eradication Order",
+        "Offline Backup Integrity & Recovery"
+      ],
+      "evidenceCount": 6,
+      "suspectCount": 2,
+      "caseFile": "data/cases/case-07.json"
+    },
+    {
+      "id": "case-08",
+      "number": "08",
+      "title": "Digital Footprints",
+      "subtitle": "Multi-Source Correlation, Contradictory Witnesses & Evidence Synthesis",
+      "isTutorial": false,
+      "difficulty": "Advanced",
+      "estimatedMinutes": 30,
+      "organization": "Gulf BioTech Innovations",
+      "sector": "Biotechnology Research (Fictional)",
+      "timezone": "UTC",
+      "incidentDate": "2026-12-08",
+      "summary": "A complex multi-stage compromise of clinical trial formulation notes involving spear-phishing, stale permissions, file tampering, an incomplete USB custody record, and contradictory witness statements.",
+      "learningTopics": [
+        "Comprehensive Multi-Source Correlation",
+        "Contradictory Witness Evaluation",
+        "Phishing + Stale ACL + Integrity Synthesis",
+        "Evidence-Based Reporting Under Uncertainty"
+      ],
+      "evidenceCount": 8,
+      "suspectCount": 3,
+      "caseFile": "data/cases/case-08.json"
+    }
+  ]
+}

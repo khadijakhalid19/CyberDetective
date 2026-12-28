@@ -1,0 +1,783 @@
+{
+  "id": "case-01",
+  "number": "01",
+  "title": "The Missing File",
+  "subtitle": "Unauthorized Copy of Q4 Port Tariff Strategy",
+  "isTutorial": true,
+  "difficulty": "Beginner",
+  "estimatedMinutes": 15,
+  "organization": {
+    "name": "Meridian Maritime Logistics",
+    "domain": "meridian-logistics.example",
+    "sector": "Maritime Shipping & Port Operations",
+    "fictionalNotice": "All people, devices, and records in this scenario are entirely fictional."
+  },
+  "timezone": "UTC+03:00",
+  "timezoneOffset": "+03:00",
+  "incidentDate": "2026-11-12",
+  "summary": "A confidential Q4 port tariff proposal was copied to a removable USB drive from a Finance workstation after business hours.",
+  "briefing": "At 08:00 UTC+03:00 on 13 November 2026, Meridian Maritime Logistics' Data Loss Prevention (DLP) monitor flagged an after-hours copy of Q4_Port_Tariff_Strategy.txt to a removable USB drive from workstation FIN-WS-014. Because the Windows session belonged to Senior Pricing Analyst Nadia Al-Mansoor (n.almansoor), management initially assumed she copied the document herself. Your task as trainee digital forensic investigator is to examine all logs, badge records, USB events, file metadata, and witness statements before drawing any conclusion.",
+  "learningTopics": [
+    "Authentication Logs",
+    "File Activity Records",
+    "Removable Storage Evidence",
+    "Event Correlation",
+    "Alternative Explanations"
+  ],
+  "objectives": [
+    {
+      "id": "obj-01-1",
+      "text": "Verify whether the active Windows account owner was physically present during the 18:42 file copy.",
+      "relatedEvidenceIds": [
+        "EV-01-01",
+        "EV-01-04"
+      ]
+    },
+    {
+      "id": "obj-01-2",
+      "text": "Correlate USB mount/eject events with the file copy timestamp on FIN-WS-014.",
+      "relatedEvidenceIds": [
+        "EV-01-02",
+        "EV-01-03"
+      ]
+    },
+    {
+      "id": "obj-01-3",
+      "text": "Confirm using SHA-256 hashing whether the recovered USB copy matches the confidential server file.",
+      "relatedEvidenceIds": [
+        "EV-01-05"
+      ]
+    },
+    {
+      "id": "obj-01-4",
+      "text": "Identify remaining evidentiary gaps (such as missing corridor CCTV) instead of overstating attribution.",
+      "relatedEvidenceIds": [
+        "EV-01-06"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-01-NADIA",
+      "name": "Nadia Al-Mansoor",
+      "role": "Senior Pricing Analyst",
+      "account": "n.almansoor",
+      "device": "FIN-WS-014",
+      "department": "Finance & Pricing",
+      "background": "Author and legitimate owner of Q4_Port_Tariff_Strategy.txt.",
+      "alibiOrContext": "States she rushed out just after 18:05 for a family appointment and may have forgotten to lock her computer."
+    },
+    {
+      "id": "SUS-01-TARIQ",
+      "name": "Tariq Farouk",
+      "role": "External Print & Office Systems Contractor",
+      "account": "t.farouk (Badge #CON-088)",
+      "device": "No domain workstation assigned",
+      "department": "Vendor Contractor",
+      "background": "Completed a Floor 3 printer toner replacement ticket earlier in the afternoon (closed at 17:30).",
+      "alibiOrContext": "Re-entered Floor 3 at 18:36 saying he returned to collect a forgotten screwdriver."
+    },
+    {
+      "id": "SUS-01-ALI",
+      "name": "Ali Hassan",
+      "role": "Operations Coordinator",
+      "account": "a.hassan",
+      "device": "FIN-WS-009",
+      "department": "Port Operations",
+      "background": "Works on Floor 3; accessed public port schedules earlier in the day.",
+      "alibiOrContext": "Left at 17:00 UTC+03:00 per reception sign-out sheet."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-01-01",
+      "name": "Workstation Authentication & Session Log (FIN-WS-014)",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-11-13T08:15:00+03:00",
+      "source": "FIN-WS-014 Security Event Export",
+      "description": "Windows logon, screen-lock status, and active session records for FIN-WS-014 on 12 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-12T08:32:14+03:00 | Interactive Logon | User: n.almansoor | LogonID: 0x4A910 | Status: Success\n2026-11-12T18:12:00+03:00 | Session State | User: n.almansoor | Notice: Screen-lock idle timeout bypassed due to active presentation mode exemption. No lock event recorded between 16:30 and 19:15.\nNote: No new credential authentication occurred between 18:10 and 18:55; all actions ran inside the existing unlocked interactive session.",
+      "sampleFile": {
+        "filename": "FIN_WS_014_Audit_Export.log",
+        "path": "data/evidence/case-01/FIN_WS_014_Audit_Export.log",
+        "sha256": "df1aa50a8a910e44eacae728bb5b2c0a34b5356e736b31f0a889e26628984dbc",
+        "sizeBytes": 1920
+      },
+      "relevance": "key",
+      "relevanceNote": "Establishes that n.almansoor's session remained unlocked with no fresh login at 18:42."
+    },
+    {
+      "id": "EV-01-02",
+      "name": "File Share Activity Record (FS-FIN-01)",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-11-13T08:20:00+03:00",
+      "source": "FS-FIN-01 File Audit Service",
+      "description": "Read, modify, and copy operations targeting \\\\FS-FIN-01\\Confidential\\Pricing.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-12T16:30:05+03:00 | MODIFY | User: n.almansoor | Host: FIN-WS-014 | File: Q4_Port_Tariff_Strategy.txt\n2026-11-12T18:42:51+03:00 | COPY_TO_REMOVABLE | User: n.almansoor | Host: FIN-WS-014 | Source: \\\\FS-FIN-01\\Confidential\\Pricing\\Q4_Port_Tariff_Strategy.txt | Dest: E:\\Export\\Q4_Port_Tariff_Strategy.txt\nObservation: File size copied matches original server file exactly.",
+      "relevance": "key",
+      "relevanceNote": "Pinpoints the exact 18:42:51 unauthorized copy to removable drive E:."
+    },
+    {
+      "id": "EV-01-03",
+      "name": "USB Removable Storage Event Record (FIN-WS-014)",
+      "type": "usb_record",
+      "categoryLabel": "USB Record",
+      "acquiredAt": "2026-11-13T08:25:00+03:00",
+      "source": "FIN-WS-014 PnP / USBSTOR Log",
+      "description": "Hardware insertion and removal history for USB mass storage devices on FIN-WS-014.",
+      "integrityStatus": "Verified",
+      "content": "Device: Kingston DataTraveler 3.0\nSerial Number: KDT-8841A-SIM (Not listed in Corporate Asset Registry)\nMount Time: 2026-11-12T18:41:18+03:00 (Assigned Volume E:)\nEject Time: 2026-11-12T18:44:09+03:00\nDuration Connected: 2 minutes 51 seconds",
+      "relevance": "key",
+      "relevanceNote": "Shows an unregistered personal USB device mounted 93 seconds before the copy and ejected right after."
+    },
+    {
+      "id": "EV-01-04",
+      "name": "Physical Building Badge Access Log",
+      "type": "access_permission",
+      "categoryLabel": "Physical Access Log",
+      "acquiredAt": "2026-11-13T08:30:00+03:00",
+      "source": "HQ Physical Security Access Controller",
+      "description": "Turnstile and Floor 3 Finance Wing badge swipes between 17:00 and 19:30 UTC+03:00.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-12T17:28:11+03:00 | EXIT  | Badge #CON-088 (t.farouk) | Floor 3 Finance Wing\n2026-11-12T18:10:22+03:00 | EXIT  | Badge #MML-2041 (n.almansoor) | HQ Main Lobby Security Gate\n2026-11-12T18:36:40+03:00 | ENTRY | Badge #CON-088 (t.farouk) | Floor 3 Finance Wing\n2026-11-12T18:51:04+03:00 | EXIT  | Badge #CON-088 (t.farouk) | Floor 3 Finance Wing\nNote: Floor 3 Finance Wing requires a badge swipe for entry and exit. No other badges entered Floor 3 between 18:10 and 19:00.",
+      "relevance": "key",
+      "relevanceNote": "Proves Nadia left the building 32 minutes before the copy while contractor Tariq was the sole badged entrant on Floor 3 during the 18:41-18:44 window."
+    },
+    {
+      "id": "EV-01-05",
+      "name": "Confidential Document & Recovered USB File Metadata",
+      "type": "file_metadata",
+      "categoryLabel": "File Metadata",
+      "acquiredAt": "2026-11-13T08:40:00+03:00",
+      "source": "FS-FIN-01 & Lost-and-Found Turn-In Sample",
+      "description": "Metadata and verifiable sample copies of Q4_Port_Tariff_Strategy.txt and a recovered USB export found in a Floor 3 lounge locker.",
+      "integrityStatus": "Verified (SHA-256 available in Integrity Lab)",
+      "content": "Server Original: Q4_Port_Tariff_Strategy.txt (469 bytes)\nRecorded SHA-256: ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4\nRecovered USB Sample: Recovered_USB_Tariff_Copy.txt (469 bytes)\nUse the File Integrity Laboratory to independently compute and compare both SHA-256 digests.",
+      "sampleFile": {
+        "filename": "Q4_Port_Tariff_Strategy.txt",
+        "path": "data/evidence/case-01/Q4_Port_Tariff_Strategy.txt",
+        "sha256": "ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4",
+        "sizeBytes": 469
+      },
+      "relevance": "supporting",
+      "relevanceNote": "Allows cryptographic SHA-256 confirmation that the recovered USB file is byte-for-byte identical to the confidential tariff document."
+    },
+    {
+      "id": "EV-01-06",
+      "name": "Witness Statements & Security Desk Note",
+      "type": "witness_statement",
+      "categoryLabel": "Witness Statement",
+      "acquiredAt": "2026-11-13T09:10:00+03:00",
+      "source": "Corporate Security Interview Summary",
+      "description": "Statements from Nadia Al-Mansoor, Tariq Farouk, and the Floor 3 Security Supervisor.",
+      "integrityStatus": "Documented (Human recollection — verify against logs)",
+      "content": "[Nadia Al-Mansoor]: 'I received an urgent call at 18:05 and rushed out without locking my workstation. I had disabled auto-lock earlier for a board dry-run.'\n\n[Tariq Farouk]: 'I realized I left a tool near the Floor 3 copier, badged back in briefly around 18:35, picked it up, and left. I did not touch any employee PC.'\n\n[Security Supervisor]: 'Corridor camera CAM-FL3-02 was offline for firmware replacement from 16:00 to 21:00 on 12 Nov, so we have no visual footage of FIN-WS-014. Also, cleaning staff do not have Floor 3 entry until 20:00.'",
+      "relevance": "key",
+      "relevanceNote": "Explains why FIN-WS-014 was unlocked and documents the critical CCTV limitation preventing 100% visual attribution."
+    },
+    {
+      "id": "EV-01-07",
+      "name": "Nightly Automated Backup Summary (FS-FIN-01)",
+      "type": "network_summary",
+      "categoryLabel": "System Backup Log",
+      "acquiredAt": "2026-11-13T08:45:00+03:00",
+      "source": "Backup Appliance BKP-01",
+      "description": "Routine 19:00 UTC+03:00 incremental backup report for the Finance file server.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-12T19:00:02+03:00 | Job: FIN_NIGHTLY_INC | Account: svc_backup | Files Scanned: 14,209 | Errors: 0\nStatus: Completed normally within scheduled maintenance window.",
+      "relevance": "distractor",
+      "relevanceNote": "Routine scheduled backup occurring after the incident; plausible noise with no connection to the USB copy."
+    },
+    {
+      "id": "EV-01-08",
+      "name": "Intranet Public Schedule Access Record",
+      "type": "document",
+      "categoryLabel": "Document Access",
+      "acquiredAt": "2026-11-13T08:50:00+03:00",
+      "source": "Intranet Portal Access Log",
+      "description": "Midday access record for Public_Port_Schedule.txt by Ali Hassan.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-12T14:20:11+03:00 | User: a.hassan | Host: FIN-WS-009 | File: Public_Port_Schedule.txt | Classification: Public\nNote: Routine operational access during standard business hours.",
+      "sampleFile": {
+        "filename": "Public_Port_Schedule.txt",
+        "path": "data/evidence/case-01/Public_Port_Schedule.txt",
+        "sha256": "d2694bdd2a5cbba9403de27ca8fad129ee1161d444168dae51098071a61bada3",
+        "sizeBytes": 185
+      },
+      "relevance": "distractor",
+      "relevanceNote": "Benign daytime access to a public file by another employee; unrelated to the confidential copy."
+    },
+    {
+      "id": "EV-01-09",
+      "name": "Chain-of-Custody Record (Case 01 Exhibits)",
+      "type": "chain_of_custody",
+      "categoryLabel": "Chain of Custody",
+      "acquiredAt": "2026-11-13T09:15:00+03:00",
+      "source": "Digital Forensics Evidence Vault",
+      "description": "Complete acquisition and transfer log for Case 01 digital artifacts.",
+      "integrityStatus": "Complete & Verified",
+      "content": "All Case 01 logs and sample files were acquired using read-only exports with documented custodians and SHA-256 hashes.",
+      "relevance": "supporting",
+      "relevanceNote": "Demonstrates a properly maintained chain of custody as a baseline for beginners."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-01-01",
+        "timestamp": "2026-11-12T08:32:14+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "Interactive Logon",
+        "outcome": "Success",
+        "details": "Workstation login via domain credential (LogonID 0x4A910).",
+        "sourceEvidenceId": "EV-01-01"
+      },
+      {
+        "id": "LOG-01-02",
+        "timestamp": "2026-11-12T16:30:05+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "File Modify",
+        "outcome": "Success",
+        "details": "Saved Q4_Port_Tariff_Strategy.txt to \\\\FS-FIN-01\\Confidential\\Pricing.",
+        "sourceEvidenceId": "EV-01-02"
+      },
+      {
+        "id": "LOG-01-03",
+        "timestamp": "2026-11-12T18:10:22+03:00",
+        "user": "n.almansoor",
+        "device": "BADGE-GATE-MAIN",
+        "eventType": "Physical Badge Exit",
+        "outcome": "Success",
+        "details": "Employee badge #MML-2041 exited HQ Main Lobby Security Gate.",
+        "sourceEvidenceId": "EV-01-04"
+      },
+      {
+        "id": "LOG-01-04",
+        "timestamp": "2026-11-12T18:12:00+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "Session State",
+        "outcome": "Info",
+        "details": "Idle screen-lock policy disabled by temporary presentation exemption; session remained unlocked.",
+        "sourceEvidenceId": "EV-01-01"
+      },
+      {
+        "id": "LOG-01-05",
+        "timestamp": "2026-11-12T18:36:40+03:00",
+        "user": "t.farouk",
+        "device": "BADGE-DOOR-FL3",
+        "eventType": "Physical Badge Entry",
+        "outcome": "Success",
+        "details": "Contractor badge #CON-088 entered Floor 3 Finance Wing (after-hours printer maintenance ticket closed at 17:30).",
+        "sourceEvidenceId": "EV-01-04"
+      },
+      {
+        "id": "LOG-01-06",
+        "timestamp": "2026-11-12T18:41:18+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "USB Device Mount",
+        "outcome": "Success",
+        "details": "Removable volume E: mounted — Kingston DataTraveler 3.0 (Serial: KDT-8841A-SIM).",
+        "sourceEvidenceId": "EV-01-03"
+      },
+      {
+        "id": "LOG-01-07",
+        "timestamp": "2026-11-12T18:42:51+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "File Copy",
+        "outcome": "Success",
+        "details": "Copied Q4_Port_Tariff_Strategy.txt (441 bytes) from \\\\FS-FIN-01\\Confidential\\Pricing to E:\\Export\\Q4_Port_Tariff_Strategy.txt.",
+        "sourceEvidenceId": "EV-01-02"
+      },
+      {
+        "id": "LOG-01-08",
+        "timestamp": "2026-11-12T18:44:09+03:00",
+        "user": "n.almansoor",
+        "device": "FIN-WS-014",
+        "eventType": "USB Device Eject",
+        "outcome": "Success",
+        "details": "Removable volume E: safely removed (Serial: KDT-8841A-SIM).",
+        "sourceEvidenceId": "EV-01-03"
+      },
+      {
+        "id": "LOG-01-09",
+        "timestamp": "2026-11-12T18:51:04+03:00",
+        "user": "t.farouk",
+        "device": "BADGE-DOOR-FL3",
+        "eventType": "Physical Badge Exit",
+        "outcome": "Success",
+        "details": "Contractor badge #CON-088 exited Floor 3 Finance Wing.",
+        "sourceEvidenceId": "EV-01-04"
+      },
+      {
+        "id": "LOG-01-10",
+        "timestamp": "2026-11-12T19:00:02+03:00",
+        "user": "svc_backup",
+        "device": "FS-FIN-01",
+        "eventType": "Scheduled Backup",
+        "outcome": "Success",
+        "details": "Nightly incremental backup of Finance share completed without errors.",
+        "sourceEvidenceId": "EV-01-07"
+      },
+      {
+        "id": "LOG-01-11",
+        "timestamp": "2026-11-12T14:20:11+03:00",
+        "user": "a.hassan",
+        "device": "FIN-WS-009",
+        "eventType": "File Read",
+        "outcome": "Success",
+        "details": "Opened Public_Port_Schedule.txt from public intranet share.",
+        "sourceEvidenceId": "EV-01-08"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-01-01",
+        "sourceEvidenceId": "EV-01-05",
+        "filename": "Q4_Port_Tariff_Strategy.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Document (.txt)",
+          "fileSizeBytes": 469,
+          "createdAt": "2026-11-10T10:15:00+03:00",
+          "modifiedAt": "2026-11-12T16:30:05+03:00",
+          "sourceLocation": "\\\\FS-FIN-01\\Confidential\\Pricing\\Q4_Port_Tariff_Strategy.txt",
+          "author": "Nadia Al-Mansoor (n.almansoor)",
+          "lastModifiedBy": "Nadia Al-Mansoor (n.almansoor)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Logical read-only copy from FS-FIN-01",
+          "analystObservation": "Last modification occurred at 16:30:05, more than two hours before the 18:42:51 copy event.",
+          "isFictionalAnnotation": true
+        }
+      },
+      {
+        "id": "META-01-02",
+        "sourceEvidenceId": "EV-01-08",
+        "filename": "Public_Port_Schedule.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Document (.txt)",
+          "fileSizeBytes": 185,
+          "createdAt": "2026-11-01T09:00:00+03:00",
+          "modifiedAt": "2026-11-11T11:05:00+03:00",
+          "sourceLocation": "\\\\INTRANET-01\\Public\\Schedules\\Public_Port_Schedule.txt",
+          "author": "Port Operations Desk",
+          "lastModifiedBy": "Ali Hassan (a.hassan)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Baseline public file sample",
+          "analystObservation": "Publicly available document; included as a non-sensitive comparison control.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [],
+    "sampleFiles": [
+      {
+        "id": "FILE-01-01",
+        "label": "Server Original: Q4_Port_Tariff_Strategy.txt",
+        "filename": "Q4_Port_Tariff_Strategy.txt",
+        "path": "data/evidence/case-01/Q4_Port_Tariff_Strategy.txt",
+        "sourceEvidenceId": "EV-01-05",
+        "expectedSha256": "ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4",
+        "sizeBytes": 469,
+        "description": "Original confidential tariff strategy file stored on FS-FIN-01."
+      },
+      {
+        "id": "FILE-01-02",
+        "label": "Recovered USB Sample: Recovered_USB_Tariff_Copy.txt",
+        "filename": "Recovered_USB_Tariff_Copy.txt",
+        "path": "data/evidence/case-01/Recovered_USB_Tariff_Copy.txt",
+        "sourceEvidenceId": "EV-01-05",
+        "expectedSha256": "ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4",
+        "sizeBytes": 469,
+        "description": "File recovered from an unclaimed USB drive turned in near Floor 3."
+      },
+      {
+        "id": "FILE-01-03",
+        "label": "Control Sample: Public_Port_Schedule.txt",
+        "filename": "Public_Port_Schedule.txt",
+        "path": "data/evidence/case-01/Public_Port_Schedule.txt",
+        "sourceEvidenceId": "EV-01-08",
+        "expectedSha256": "d2694bdd2a5cbba9403de27ca8fad129ee1161d444168dae51098071a61bada3",
+        "sizeBytes": 185,
+        "description": "Benign public schedule document for hash comparison practice."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-01-A",
+        "evidenceId": "EV-01-03",
+        "itemDescription": "FIN-WS-014 Security & USB Event Log Export + Recovered USB Copy",
+        "hasCustodyGap": false,
+        "gapExplanation": "Complete custody chain with continuous handover signatures and SHA-256 verification.",
+        "entries": [
+          {
+            "timestamp": "2026-11-13T08:15:00+03:00",
+            "action": "Collected",
+            "fromCustodian": "FIN-WS-014 (Read-Only Export)",
+            "toCustodian": "Analyst S. Al-Kuwari",
+            "location": "Meridian HQ Floor 3",
+            "sealOrHash": "ab63d55abe31c174...",
+            "notes": "Exported via write-protected collection kit; SHA-256 computed immediately."
+          },
+          {
+            "timestamp": "2026-11-13T08:55:00+03:00",
+            "action": "Transferred to Evidence Vault",
+            "fromCustodian": "Analyst S. Al-Kuwari",
+            "toCustodian": "Evidence Custodian M. Rashid",
+            "location": "Forensics Lab Locker #04",
+            "sealOrHash": "Tamper-Seal #MML-9012 / Hash Verified",
+            "notes": "Dual-signed transfer log; hash re-verified upon intake."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-01-01",
+      "timestamp": "2026-11-12T18:10:22+03:00",
+      "label": "Nadia Al-Mansoor exits HQ Main Lobby Security Gate",
+      "sourceEvidenceId": "EV-01-04",
+      "isKeyEvent": true,
+      "explanation": "Confirms Nadia left the building before the USB copy occurred."
+    },
+    {
+      "id": "TL-01-02",
+      "timestamp": "2026-11-12T18:36:40+03:00",
+      "label": "Contractor Tariq Farouk badges into Floor 3 Finance Wing",
+      "sourceEvidenceId": "EV-01-04",
+      "isKeyEvent": true,
+      "explanation": "Places Tariq on Floor 3 shortly before USB insertion."
+    },
+    {
+      "id": "TL-01-03",
+      "timestamp": "2026-11-12T18:41:18+03:00",
+      "label": "Unregistered Kingston USB (KDT-8841A-SIM) mounted on FIN-WS-014",
+      "sourceEvidenceId": "EV-01-03",
+      "isKeyEvent": true,
+      "explanation": "USB inserted while n.almansoor's session remained unlocked."
+    },
+    {
+      "id": "TL-01-04",
+      "timestamp": "2026-11-12T18:42:51+03:00",
+      "label": "Q4_Port_Tariff_Strategy.txt copied to removable drive E:",
+      "sourceEvidenceId": "EV-01-02",
+      "isKeyEvent": true,
+      "explanation": "The unauthorized file copy event itself."
+    },
+    {
+      "id": "TL-01-05",
+      "timestamp": "2026-11-12T18:51:04+03:00",
+      "label": "Contractor Tariq Farouk exits Floor 3 Finance Wing",
+      "sourceEvidenceId": "EV-01-04",
+      "isKeyEvent": true,
+      "explanation": "Leaves Floor 3 roughly seven minutes after the USB was ejected."
+    },
+    {
+      "id": "TL-01-06",
+      "timestamp": "2026-11-12T19:00:02+03:00",
+      "label": "Scheduled nightly backup svc_backup runs on FS-FIN-01",
+      "sourceEvidenceId": "EV-01-07",
+      "isKeyEvent": false,
+      "explanation": "Routine benign system event; not part of the incident chain."
+    },
+    {
+      "id": "TL-01-07",
+      "timestamp": "2026-11-12T14:20:11+03:00",
+      "label": "Ali Hassan opens Public_Port_Schedule.txt",
+      "sourceEvidenceId": "EV-01-08",
+      "isKeyEvent": false,
+      "explanation": "Unrelated routine access to a public file."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-01-NADIA",
+        "label": "Nadia Al-Mansoor (n.almansoor)",
+        "type": "suspect",
+        "evidenceId": "EV-01-01",
+        "x": 110,
+        "y": 90
+      },
+      {
+        "id": "N-01-WS14",
+        "label": "Workstation FIN-WS-014 (Unlocked)",
+        "type": "device",
+        "evidenceId": "EV-01-01",
+        "x": 380,
+        "y": 90
+      },
+      {
+        "id": "N-01-TARIQ",
+        "label": "Tariq Farouk (Badge #CON-088)",
+        "type": "suspect",
+        "evidenceId": "EV-01-04",
+        "x": 110,
+        "y": 270
+      },
+      {
+        "id": "N-01-USB",
+        "label": "Kingston USB (KDT-8841A-SIM)",
+        "type": "evidence",
+        "evidenceId": "EV-01-03",
+        "x": 380,
+        "y": 270
+      },
+      {
+        "id": "N-01-DOC",
+        "label": "Q4_Port_Tariff_Strategy.txt",
+        "type": "document",
+        "evidenceId": "EV-01-02",
+        "x": 650,
+        "y": 180
+      },
+      {
+        "id": "N-01-BKP",
+        "label": "Nightly Backup (svc_backup)",
+        "type": "event",
+        "evidenceId": "EV-01-07",
+        "x": 650,
+        "y": 340
+      }
+    ],
+    "starterNodeIds": [
+      "N-01-NADIA",
+      "N-01-WS14",
+      "N-01-DOC"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-01-NADIA",
+        "to": "N-01-WS14",
+        "description": "Left unlocked session active on FIN-WS-014"
+      },
+      {
+        "from": "N-01-TARIQ",
+        "to": "N-01-WS14",
+        "description": "Present on Floor 3 during FIN-WS-014 USB activity"
+      },
+      {
+        "from": "N-01-WS14",
+        "to": "N-01-USB",
+        "description": "Mounted Kingston USB during 18:41–18:44"
+      },
+      {
+        "from": "N-01-USB",
+        "to": "N-01-DOC",
+        "description": "Received exact copy of Q4_Port_Tariff_Strategy.txt"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Compare Physical vs. Digital Timestamps",
+      "text": "Check the Physical Building Badge Access Log (EV-01-04) and compare Nadia's exit time against the 18:42 file copy."
+    },
+    {
+      "level": 2,
+      "title": "Inspect Session Lock State",
+      "text": "In EV-01-01, notice whether a fresh password login happened at 18:42 or whether an earlier session stayed unlocked."
+    },
+    {
+      "level": 3,
+      "title": "Check Evidence Limitations",
+      "text": "Read the Security Supervisor's note in EV-01-06. Without corridor CCTV or USB ownership proof, state what is supported versus what remains uncertain."
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "What does the evidence most accurately show occurred on 12 November 2026?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nadia Al-Mansoor stayed late and intentionally copied the pricing strategy onto her personal USB drive."
+        },
+        {
+          "id": "b",
+          "text": "Q4_Port_Tariff_Strategy.txt was copied onto an unregistered USB drive via Nadia's unlocked FIN-WS-014 session more than 30 minutes after Nadia exited the building."
+        },
+        {
+          "id": "c",
+          "text": "The nightly backup process svc_backup accidentally wrote confidential files to a USB port."
+        },
+        {
+          "id": "d",
+          "text": "Ali Hassan remotely copied the pricing document while accessing the public port schedule."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "Which explanation best fits all correlated records while avoiding unsupported leaps?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Because the account was n.almansoor, Nadia is automatically responsible regardless of badge logs."
+        },
+        {
+          "id": "b",
+          "text": "Contractor Tariq Farouk had the strongest documented physical opportunity on Floor 3 during the 18:41–18:44 window using the unlocked workstation, though physical tailgating or an unbadged individual cannot be ruled out without CCTV."
+        },
+        {
+          "id": "c",
+          "text": "Tariq Farouk is proven guilty beyond all doubt because he badged into Floor 3."
+        },
+        {
+          "id": "d",
+          "text": "No file was actually copied because the server file's modification timestamp stayed at 16:30."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the currently available evidence sufficient to prove individual guilt beyond doubt?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — the logs and badge swipes conclusively prove who physically plugged in the USB drive."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — the evidence confirms an unauthorized copy via an unlocked session and places one contractor on Floor 3, but missing CCTV and unattributed USB ownership prevent conclusive attribution."
+        },
+        {
+          "id": "none",
+          "text": "No — the logs contradict each other and show no copy occurred."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all legitimate uncertainties or evidence limitations present in this case:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Corridor camera CAM-FL3-02 was offline for firmware updates, leaving no visual record of FIN-WS-014."
+        },
+        {
+          "id": "u2",
+          "text": "Physical ownership of the unregistered Kingston USB drive (KDT-8841A-SIM) has not been independently established."
+        },
+        {
+          "id": "u3",
+          "text": "Badge logs only show who swiped at the door and cannot completely rule out tailgating or someone already inside Floor 3."
+        },
+        {
+          "id": "u4",
+          "text": "The file hash of the recovered USB copy did not match the server original."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2",
+        "u3"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the most appropriate defensive recommendations to prevent recurrence:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Enforce mandatory automatic workstation screen-lock policies without unmanaged exemptions."
+        },
+        {
+          "id": "d2",
+          "text": "Restrict unauthorized removable USB mass storage via endpoint device control policies."
+        },
+        {
+          "id": "d3",
+          "text": "Revoke temporary contractor Floor 3 badge access immediately after maintenance ticket closure."
+        },
+        {
+          "id": "d4",
+          "text": "Disable nightly backups on FS-FIN-01 to reduce file activity logs."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-01-01",
+      "EV-01-02",
+      "EV-01-03",
+      "EV-01-04",
+      "EV-01-06"
+    ],
+    "distractorEvidenceIds": [
+      "EV-01-07",
+      "EV-01-08"
+    ],
+    "expectedTimelineOrder": [
+      "TL-01-01",
+      "TL-01-02",
+      "TL-01-03",
+      "TL-01-04",
+      "TL-01-05"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-01-NADIA",
+        "N-01-WS14"
+      ],
+      [
+        "N-01-TARIQ",
+        "N-01-WS14"
+      ],
+      [
+        "N-01-WS14",
+        "N-01-USB"
+      ],
+      [
+        "N-01-USB",
+        "N-01-DOC"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Unauthorized USB Copy via Unlocked Workstation After Owner Exited Building",
+    "walkthrough": [
+      "Badge access logs (EV-01-04) show Nadia Al-Mansoor exited the HQ main security gate at 18:10:22 UTC+03:00 — 31 minutes before the USB device was connected.",
+      "Workstation session records (EV-01-01) confirm FIN-WS-014 stayed unlocked with no new credential authentication due to a presentation-mode screen-lock exemption.",
+      "At 18:36:40, contractor Tariq Farouk re-entered Floor 3 after his maintenance ticket had closed; at 18:41:18 an unregistered Kingston USB (KDT-8841A-SIM) was mounted and at 18:42:51 Q4_Port_Tariff_Strategy.txt was copied to E:\\Export\\.",
+      "SHA-256 verification in the File Integrity Laboratory confirms Recovered_USB_Tariff_Copy.txt matches the original confidential server document byte-for-byte.",
+      "However, because corridor CCTV was offline and USB ownership/tailgating cannot be completely ruled out, a disciplined forensic report identifies Tariq as a person of interest with opportunity rather than declaring conclusive guilt."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Account owner copying the file herself — contradicted by building exit badge logs 31 minutes prior.",
+      "Routine automated backup causing the alert — ruled out because svc_backup ran at 19:00 on FS-FIN-01 without touching removable media.",
+      "Possible tailgating or an unbadged individual already on Floor 3 — cannot be fully excluded without CCTV."
+    ],
+    "evidenceLimitations": [
+      "Corridor camera CAM-FL3-02 was offline during the incident window.",
+      "No biometric or physical custody proof ties KDT-8841A-SIM directly to an individual."
+    ],
+    "learningRecommendations": [
+      "Always correlate digital account attribution with physical access and session state logs.",
+      "Distinguish between 'account used' and 'person seated at the keyboard'."
+    ]
+  }
+}

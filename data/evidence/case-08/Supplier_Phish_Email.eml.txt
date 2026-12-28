@@ -1,0 +1,17 @@
+Return-Path: <orders@biochem-supply-portal.example>
+Received: from relay7.biochem-supply-portal.example (203.0.113.195)
+    by mx.gulf-biotech.example with ESMTPS; Tue, 08 Dec 2026 10:12:04 +0000
+Authentication-Results: mx.gulf-biotech.example;
+    spf=fail smtp.mailfrom=biochem-supply-portal.example;
+    dkim=fail (body hash did not verify);
+    dmarc=fail (p=none) header.from=biochem-supply.example
+From: "BioChem Supplier Billing" <invoices@biochem-supply.example>
+To: Fatima Al-Harbi <f.alharbi@gulf-biotech.example>
+Reply-To: verify@biochem-supply-portal.example
+Date: Tue, 08 Dec 2026 10:12:00 +0000
+Subject: Overdue Reagent Shipment #BC-8812 — Confirm Portal Login
+Message-ID: <bc8812.1012@relay7.biochem-supply-portal.example>
+
+Dear Procurement,
+Please verify your Gulf BioTech SSO credentials to release cold-chain reagent shipment #BC-8812:
+https://sso.biochem-supply-portal.example/confirm

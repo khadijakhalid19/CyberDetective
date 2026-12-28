@@ -1,0 +1,9 @@
+TIMESTAMP | USER | DEVICE | EVENT_TYPE | OUTCOME | DETAILS
+--------------------------------------------------------------------------------------------
+2026-11-20T23:55:10+03:00 | m.qasim | VPN-GW-01 | VPN Logon | Success | Authenticated from residential ISP 192.0.2.31 (MFA Push Approved); authorized overtime ticket #OT-882.
+2026-11-21T00:15:00+03:00 | svc_backup | RES-SRV-02 | Service Logon | Success | Automated backup agent from internal host 10.20.4.15 per change ticket CHG-2026-412.
+2026-11-21T00:28:12+03:00 | r.haddad | VPN-GW-01 | VPN Logon | Failure | Invalid password from external IP 203.0.113.84 (Attempt 1/4).
+2026-11-21T00:29:45+03:00 | r.haddad | VPN-GW-01 | VPN Logon | Failure | Invalid password from external IP 203.0.113.84 (Attempt 3/4).
+2026-11-21T00:34:06+03:00 | r.haddad | VPN-GW-01 | VPN Logon | Success | Legacy PPTP fallback profile accepted password without MFA from 203.0.113.84.
+2026-11-21T00:41:29+03:00 | r.haddad | RES-SRV-02 | File Read | Success | Downloaded Grid_Simulation_Params.txt over SMB from VPN tunnel IP 10.20.99.14.
+2026-11-21T01:02:18+03:00 | r.haddad | VPN-GW-01 | VPN Logoff | Info | Session terminated from 203.0.113.84 (total duration 28m 12s).

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node / Editor / OS
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+!data/evidence/**/*.log
+.vscode/
+.idea/
+*.tmp
+*.swp

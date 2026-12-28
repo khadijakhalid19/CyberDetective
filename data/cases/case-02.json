@@ -1,0 +1,664 @@
+{
+  "id": "case-02",
+  "number": "02",
+  "title": "The Suspicious Email",
+  "subtitle": "Spoofed Executive Payroll Notice & Legacy Portal Sign-In",
+  "isTutorial": false,
+  "difficulty": "Beginner",
+  "estimatedMinutes": 15,
+  "organization": {
+    "name": "Crescent Health Clinic Network",
+    "domain": "crescent-health.example",
+    "sector": "Healthcare Administration",
+    "fictionalNotice": "All organizations, emails, and headers are synthetic training artifacts."
+  },
+  "timezone": "UTC",
+  "timezoneOffset": "+00:00",
+  "incidentDate": "2026-11-17",
+  "summary": "An HR coordinator reported an urgent payroll email appearing to come from the CFO, followed minutes later by an external portal login.",
+  "briefing": "At 09:33 UTC on 17 November 2026, HR Coordinator Layla Hassan contacted the Crescent Health Clinic Network security desk after noticing that an urgent 'payroll re-verification' email allegedly sent by CFO Samir Khoury had redirected her to an unfamiliar webpage. Examine the email headers, authentication controls (SPF, DKIM, DMARC), web proxy entries, and legacy payroll portal logs to determine whether the CFO's mailbox was compromised or spoofed, what happened to Layla's account, and what remains unknown.",
+  "learningTopics": [
+    "Email Header Forensics",
+    "SPF / DKIM / DMARC",
+    "Phishing Indicators",
+    "Sender Verification",
+    "Incident Documentation"
+  ],
+  "objectives": [
+    {
+      "id": "obj-02-1",
+      "text": "Inspect the suspicious email headers and compare them against a legitimate internal email.",
+      "relatedEvidenceIds": [
+        "EV-02-01",
+        "EV-02-05"
+      ]
+    },
+    {
+      "id": "obj-02-2",
+      "text": "Determine whether CFO Samir Khoury's actual email account was compromised or spoofed externally.",
+      "relatedEvidenceIds": [
+        "EV-02-01",
+        "EV-02-06"
+      ]
+    },
+    {
+      "id": "obj-02-03",
+      "text": "Correlate the web proxy form submission with the external login on LEGACY-PAYROLL-01.",
+      "relatedEvidenceIds": [
+        "EV-02-02",
+        "EV-02-03"
+      ]
+    },
+    {
+      "id": "obj-02-04",
+      "text": "Document what the portal logs cannot tell us about data exposure.",
+      "relatedEvidenceIds": [
+        "EV-02-02",
+        "EV-02-04"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-02-EXT",
+      "name": "Unidentified External Sender (198.51.100.44 / .47)",
+      "role": "External Threat Actor (Simulated)",
+      "account": "payroll-verify-crescent.example",
+      "device": "External mail relay & IP 198.51.100.47",
+      "department": "External",
+      "background": "Operated a lookalike domain mimicking crescent-health.example.",
+      "alibiOrContext": "Headers show mail originated outside the clinic's authorized mail infrastructure."
+    },
+    {
+      "id": "SUS-02-SAMIR",
+      "name": "Samir Khoury",
+      "role": "Chief Financial Officer",
+      "account": "s.khoury@crescent-health.example",
+      "device": "CFO-LAPTOP-01",
+      "department": "Executive Leadership",
+      "background": "Named in the forged From header of the suspicious email.",
+      "alibiOrContext": "Confirmed by phone he sent no payroll verification email; mail server shows no sent item from his mailbox."
+    },
+    {
+      "id": "SUS-02-LAYLA",
+      "name": "Layla Hassan",
+      "role": "HR Coordinator",
+      "account": "l.hassan@crescent-health.example",
+      "device": "HR-WS-004",
+      "department": "Human Resources",
+      "background": "Targeted recipient who reported the suspicious message promptly after verifying by phone.",
+      "alibiOrContext": "Admitted submitting her portal password before realizing the page looked wrong."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-02-01",
+      "name": "Reported Payroll Email & Raw Headers",
+      "type": "email_header",
+      "categoryLabel": "Email & Headers",
+      "acquiredAt": "2026-11-17T09:40:00+00:00",
+      "source": "MX1-MAIL Quarantine Export",
+      "description": "Full synthetic headers and body of the reported urgent payroll verification email.",
+      "integrityStatus": "Verified",
+      "content": "Return-Path: <bounce@payroll-verify-crescent.example>\nReceived: from mail-relay09.payroll-verify-crescent.example (198.51.100.44)\n    by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 09:14:08 +0000\nAuthentication-Results: mx1.crescent-health.example;\n    spf=fail (sender IP 198.51.100.44 not authorized for crescent-health.example) smtp.mailfrom=payroll-verify-crescent.example;\n    dkim=none;\n    dmarc=fail (p=NONE) header.from=crescent-health.example\nFrom: \"Samir Khoury (CFO)\" <s.khoury@crescent-health.example>\nTo: Layla Hassan <l.hassan@crescent-health.example>\nReply-To: payroll-desk@payroll-verify-crescent.example\nDate: Tue, 17 Nov 2026 09:14:02 +0000\nSubject: URGENT: Mandatory Payroll Portal Re-Verification Before 10:00 UTC\nMessage-ID: <99412.urgent@mail-relay09.payroll-verify-crescent.example>\n\nHi Layla,\nPlease sign in immediately to verify November clinic payroll disbursements at:\nhttps://portal.payroll-verify-crescent.example/login\nFailure to confirm before 10:00 UTC will delay staff salaries.\n- Samir Khoury, CFO\n",
+      "sampleFile": {
+        "filename": "Suspicious_Payroll_Email.eml.txt",
+        "path": "data/evidence/case-02/Suspicious_Payroll_Email.eml.txt",
+        "sha256": "d415bab7ea1bdf3a00df29416503483699fd1e834ffa3e0cc42ce541ee7edbf4",
+        "sizeBytes": 1047
+      },
+      "relevance": "key",
+      "relevanceNote": "Shows forged From header, mismatched Return-Path/Reply-To, and failed SPF/DKIM/DMARC checks."
+    },
+    {
+      "id": "EV-02-02",
+      "name": "Legacy Payroll Portal Authentication Log",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-11-17T09:45:00+00:00",
+      "source": "LEGACY-PAYROLL-01 Audit Export",
+      "description": "Portal sign-in records for l.hassan on 17 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-17T09:27:44+00:00 | User: l.hassan | Source IP: 198.51.100.47 | Auth: Password-Only (MFA Not Enabled) | Result: Success\nSession Duration: 4 minutes 12 seconds (logged out at 09:31:56 UTC)\nAudit Limitation: Granular page-view and CSV export auditing was NOT enabled on LEGACY-PAYROLL-01.",
+      "relevance": "key",
+      "relevanceNote": "Confirms unauthorized external login 3 minutes after credential submission AND documents the export-logging blind spot."
+    },
+    {
+      "id": "EV-02-03",
+      "name": "Outbound Web Proxy Activity Summary (HR-WS-004)",
+      "type": "network_summary",
+      "categoryLabel": "Network Summary",
+      "acquiredAt": "2026-11-17T09:48:00+00:00",
+      "source": "Corporate Web Proxy SWG-01",
+      "description": "HTTP/HTTPS requests initiated from Layla Hassan's workstation HR-WS-004.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-17T09:23:55+00:00 | GET  | https://portal.payroll-verify-crescent.example/login | 200 OK | Dst: 198.51.100.44\n2026-11-17T09:24:19+00:00 | POST | https://portal.payroll-verify-crescent.example/login | 302 Found | Dst: 198.51.100.44",
+      "relevance": "key",
+      "relevanceNote": "Corroborates that the user visited the lookalike domain and submitted a POST request at 09:24:19 UTC."
+    },
+    {
+      "id": "EV-02-04",
+      "name": "HR & CFO Incident Interview Notes",
+      "type": "witness_statement",
+      "categoryLabel": "Witness Statement",
+      "acquiredAt": "2026-11-17T10:05:00+00:00",
+      "source": "Incident Response Intake Log",
+      "description": "Statements collected from Layla Hassan and CFO Samir Khoury.",
+      "integrityStatus": "Documented",
+      "content": "[Layla Hassan]: 'The email appeared to come from Samir with a 10:00 deadline. I clicked the link and typed my payroll password, then the page just reloaded strangely so I phoned Samir at 09:33.'\n\n[Samir Khoury]: 'I was in a board meeting from 08:30 to 09:30 and sent no payroll emails. IT confirmed my Sent Items folder has no such message.'",
+      "relevance": "key",
+      "relevanceNote": "Confirms phishing credential entry and verifies the CFO did not initiate the email."
+    },
+    {
+      "id": "EV-02-05",
+      "name": "Baseline Legitimate Internal Email (IT Notice)",
+      "type": "email_header",
+      "categoryLabel": "Email & Headers",
+      "acquiredAt": "2026-11-17T09:50:00+00:00",
+      "source": "MX1-MAIL Reference Sample",
+      "description": "Authenticated internal IT maintenance announcement sent earlier the same morning.",
+      "integrityStatus": "Verified",
+      "content": "Return-Path: <it-notices@crescent-health.example>\nReceived: from mail-int01.crescent-health.example (10.12.0.25)\n    by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 08:05:11 +0000\nAuthentication-Results: mx1.crescent-health.example;\n    spf=pass smtp.mailfrom=crescent-health.example;\n    dkim=pass header.d=crescent-health.example header.s=selector2026;\n    dmarc=pass (p=NONE) header.from=crescent-health.example\nFrom: IT Service Desk <it-notices@crescent-health.example>\nTo: All Staff <all-staff@crescent-health.example>\nReply-To: it-notices@crescent-health.example\nDate: Tue, 17 Nov 2026 08:05:10 +0000\nSubject: Planned Clinic Printer Maintenance Window (Saturday)\nMessage-ID: <20261117080510.774@crescent-health.example>\n\nHello everyone, printer maintenance is scheduled for Saturday 06:00-08:00 UTC.\n",
+      "sampleFile": {
+        "filename": "Legitimate_IT_Notice.eml.txt",
+        "path": "data/evidence/case-02/Legitimate_IT_Notice.eml.txt",
+        "sha256": "23093d06563a95e2d588a54c978e0e936ef4a6ab0d83c23fdcc2a53581b2672c",
+        "sizeBytes": 819
+      },
+      "relevance": "supporting",
+      "relevanceNote": "Provides a clean SPF/DKIM/DMARC baseline for comparison in the Email Header Inspector."
+    },
+    {
+      "id": "EV-02-06",
+      "name": "CFO Mailbox Audit Summary",
+      "type": "authentication_log",
+      "categoryLabel": "Authentication Log",
+      "acquiredAt": "2026-11-17T09:55:00+00:00",
+      "source": "Mail Server Audit Log",
+      "description": "Sign-in and outbound message summary for s.khoury@crescent-health.example.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-17T09:42:00+00:00 | User: s.khoury | IP: 10.12.4.18 (HQ LAN) | MFA: Passed | Status: Success\nOutbound messages sent between 08:00 and 09:45 UTC: 0.\nConclusion: No evidence of unauthorized access to s.khoury's mailbox.",
+      "relevance": "supporting",
+      "relevanceNote": "Rules out compromise of the CFO's real mailbox; confirms external header spoofing."
+    },
+    {
+      "id": "EV-02-07",
+      "name": "Clinic Reception Visitor Sign-In Sheet",
+      "type": "document",
+      "categoryLabel": "Administrative Record",
+      "acquiredAt": "2026-11-17T10:10:00+00:00",
+      "source": "Main Clinic Lobby",
+      "description": "Routine patient and delivery sign-in log for 17 Nov 2026 morning.",
+      "integrityStatus": "Verified",
+      "content": "Three scheduled courier deliveries between 08:15 and 09:40 UTC; no visitors accessed IT or HR offices.",
+      "relevance": "distractor",
+      "relevanceNote": "Physical lobby log unrelated to the external email phishing incident."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-02-01",
+        "timestamp": "2026-11-17T08:05:11+00:00",
+        "user": "it-notices",
+        "device": "MX1-MAIL",
+        "eventType": "Email Delivery",
+        "outcome": "Success",
+        "details": "Delivered Planned Clinic Printer Maintenance email (SPF=pass, DKIM=pass, DMARC=pass).",
+        "sourceEvidenceId": "EV-02-05"
+      },
+      {
+        "id": "LOG-02-02",
+        "timestamp": "2026-11-17T09:14:08+00:00",
+        "user": "l.hassan",
+        "device": "MX1-MAIL",
+        "eventType": "Email Delivery",
+        "outcome": "Warning",
+        "details": "External email claiming From s.khoury@crescent-health.example delivered despite SPF=fail, DKIM=none, DMARC=fail (p=none).",
+        "sourceEvidenceId": "EV-02-01"
+      },
+      {
+        "id": "LOG-02-03",
+        "timestamp": "2026-11-17T09:24:19+00:00",
+        "user": "l.hassan",
+        "device": "HR-WS-004",
+        "eventType": "Web Proxy POST",
+        "outcome": "Success",
+        "details": "HTTP POST form submission to https://portal.payroll-verify-crescent.example/login (198.51.100.44).",
+        "sourceEvidenceId": "EV-02-03"
+      },
+      {
+        "id": "LOG-02-04",
+        "timestamp": "2026-11-17T09:27:44+00:00",
+        "user": "l.hassan",
+        "device": "LEGACY-PAYROLL-01",
+        "eventType": "Portal Login",
+        "outcome": "Success",
+        "details": "Successful authentication from external IP 198.51.100.47 (no MFA enforced on legacy portal).",
+        "sourceEvidenceId": "EV-02-02"
+      },
+      {
+        "id": "LOG-02-05",
+        "timestamp": "2026-11-17T09:33:10+00:00",
+        "user": "l.hassan",
+        "device": "HR-WS-004",
+        "eventType": "Helpdesk Report",
+        "outcome": "Info",
+        "details": "Layla called Samir Khoury to confirm; learned he never sent the email and alerted Security.",
+        "sourceEvidenceId": "EV-02-04"
+      },
+      {
+        "id": "LOG-02-06",
+        "timestamp": "2026-11-17T09:42:00+00:00",
+        "user": "s.khoury",
+        "device": "CFO-LAPTOP-01",
+        "eventType": "Webmail Login",
+        "outcome": "Success",
+        "details": "Routine login from clinic HQ network 10.12.4.18 (MFA verified).",
+        "sourceEvidenceId": "EV-02-06"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-02-01",
+        "sourceEvidenceId": "EV-02-01",
+        "filename": "Suspicious_Payroll_Email.eml.txt",
+        "originalMetadata": {
+          "fileType": "RFC 5322 Email Export (.eml.txt)",
+          "fileSizeBytes": 1047,
+          "createdAt": "2026-11-17T09:14:08+00:00",
+          "modifiedAt": "2026-11-17T09:14:08+00:00",
+          "sourceLocation": "MX1-MAIL:/quarantine/2026-11-17/99412.eml",
+          "author": "Claimed: s.khoury@crescent-health.example (Unverified)",
+          "lastModifiedBy": "Mail Gateway Export"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Raw RFC 5322 export prior to user deletion",
+          "analystObservation": "From header is user-controlled and easily spoofed when DMARC policy is p=none.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [
+      {
+        "id": "EML-02-01",
+        "sourceEvidenceId": "EV-02-01",
+        "subject": "URGENT: Mandatory Payroll Portal Re-Verification Before 10:00 UTC",
+        "headers": {
+          "From": "\"Samir Khoury (CFO)\" <s.khoury@crescent-health.example>",
+          "To": "Layla Hassan <l.hassan@crescent-health.example>",
+          "Reply-To": "payroll-desk@payroll-verify-crescent.example",
+          "Return-Path": "<bounce@payroll-verify-crescent.example>",
+          "Date": "Tue, 17 Nov 2026 09:14:02 +0000",
+          "Message-ID": "<99412.urgent@mail-relay09.payroll-verify-crescent.example>",
+          "Received": [
+            "from mail-relay09.payroll-verify-crescent.example (198.51.100.44) by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 09:14:08 +0000"
+          ],
+          "SPF": "fail (sender IP 198.51.100.44 not authorized for crescent-health.example)",
+          "DKIM": "none (no cryptographic signature present)",
+          "DMARC": "fail (domain policy p=none allowed delivery to inbox)"
+        },
+        "body": "Hi Layla,\nPlease sign in immediately to verify November clinic payroll disbursements at:\nhttps://portal.payroll-verify-crescent.example/login\nFailure to confirm before 10:00 UTC will delay staff salaries.\n- Samir Khoury, CFO"
+      },
+      {
+        "id": "EML-02-02",
+        "sourceEvidenceId": "EV-02-05",
+        "subject": "Planned Clinic Printer Maintenance Window (Saturday)",
+        "headers": {
+          "From": "IT Service Desk <it-notices@crescent-health.example>",
+          "To": "All Staff <all-staff@crescent-health.example>",
+          "Reply-To": "it-notices@crescent-health.example",
+          "Return-Path": "<it-notices@crescent-health.example>",
+          "Date": "Tue, 17 Nov 2026 08:05:10 +0000",
+          "Message-ID": "<20261117080510.774@crescent-health.example>",
+          "Received": [
+            "from mail-int01.crescent-health.example (10.12.0.25) by mx1.crescent-health.example with ESMTPS; Tue, 17 Nov 2026 08:05:11 +0000"
+          ],
+          "SPF": "pass (internal relay authorized)",
+          "DKIM": "pass (valid RSA signature for crescent-health.example)",
+          "DMARC": "pass (alignment verified)"
+        },
+        "body": "Hello everyone, printer maintenance is scheduled for Saturday 06:00-08:00 UTC."
+      }
+    ],
+    "sampleFiles": [
+      {
+        "id": "FILE-02-01",
+        "label": "Reported Email Export: Suspicious_Payroll_Email.eml.txt",
+        "filename": "Suspicious_Payroll_Email.eml.txt",
+        "path": "data/evidence/case-02/Suspicious_Payroll_Email.eml.txt",
+        "sourceEvidenceId": "EV-02-01",
+        "expectedSha256": "d415bab7ea1bdf3a00df29416503483699fd1e834ffa3e0cc42ce541ee7edbf4",
+        "sizeBytes": 1047,
+        "description": "Preserved raw email export for integrity hashing."
+      },
+      {
+        "id": "FILE-02-02",
+        "label": "Baseline Email Export: Legitimate_IT_Notice.eml.txt",
+        "filename": "Legitimate_IT_Notice.eml.txt",
+        "path": "data/evidence/case-02/Legitimate_IT_Notice.eml.txt",
+        "sourceEvidenceId": "EV-02-05",
+        "expectedSha256": "23093d06563a95e2d588a54c978e0e936ef4a6ab0d83c23fdcc2a53581b2672c",
+        "sizeBytes": 819,
+        "description": "Authenticated internal email reference export."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-02-A",
+        "evidenceId": "EV-02-01",
+        "itemDescription": "Preserved EML export of reported payroll phishing message",
+        "hasCustodyGap": false,
+        "gapExplanation": "Properly preserved with SHA-256 hash immediately upon intake.",
+        "entries": [
+          {
+            "timestamp": "2026-11-17T09:40:00+00:00",
+            "action": "Exported & Hashed",
+            "fromCustodian": "MX1-MAIL Gateway",
+            "toCustodian": "SOC Analyst R. Tariq",
+            "location": "Crescent SOC",
+            "sealOrHash": "d415bab7ea1bdf3a...",
+            "notes": "Preserved full headers prior to mailbox purge."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-02-01",
+      "timestamp": "2026-11-17T09:14:08+00:00",
+      "label": "Spoofed CFO payroll email delivered to l.hassan (SPF/DMARC fail)",
+      "sourceEvidenceId": "EV-02-01",
+      "isKeyEvent": true,
+      "explanation": "Initial phishing delivery."
+    },
+    {
+      "id": "TL-02-02",
+      "timestamp": "2026-11-17T09:24:19+00:00",
+      "label": "HR-WS-004 sends POST credentials to portal.payroll-verify-crescent.example",
+      "sourceEvidenceId": "EV-02-03",
+      "isKeyEvent": true,
+      "explanation": "Credential harvesting submission."
+    },
+    {
+      "id": "TL-02-03",
+      "timestamp": "2026-11-17T09:27:44+00:00",
+      "label": "External IP 198.51.100.47 logs into LEGACY-PAYROLL-01 as l.hassan",
+      "sourceEvidenceId": "EV-02-02",
+      "isKeyEvent": true,
+      "explanation": "Unauthorized account takeover on legacy portal."
+    },
+    {
+      "id": "TL-02-04",
+      "timestamp": "2026-11-17T09:33:10+00:00",
+      "label": "Layla verifies with CFO by phone and alerts Security",
+      "sourceEvidenceId": "EV-02-04",
+      "isKeyEvent": true,
+      "explanation": "Incident discovery and escalation."
+    },
+    {
+      "id": "TL-02-05",
+      "timestamp": "2026-11-17T08:05:11+00:00",
+      "label": "Routine IT printer maintenance notice delivered",
+      "sourceEvidenceId": "EV-02-05",
+      "isKeyEvent": false,
+      "explanation": "Benign baseline email, not part of the attack."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-02-EXT",
+        "label": "External Domain (payroll-verify-crescent.example)",
+        "type": "email",
+        "evidenceId": "EV-02-01",
+        "x": 110,
+        "y": 90
+      },
+      {
+        "id": "N-02-LAYLA",
+        "label": "Layla Hassan (HR-WS-004)",
+        "type": "suspect",
+        "evidenceId": "EV-02-03",
+        "x": 380,
+        "y": 90
+      },
+      {
+        "id": "N-02-PORTAL",
+        "label": "LEGACY-PAYROLL-01",
+        "type": "device",
+        "evidenceId": "EV-02-02",
+        "x": 640,
+        "y": 90
+      },
+      {
+        "id": "N-02-IP47",
+        "label": "External IP 198.51.100.47",
+        "type": "event",
+        "evidenceId": "EV-02-02",
+        "x": 380,
+        "y": 270
+      },
+      {
+        "id": "N-02-SAMIR",
+        "label": "CFO Samir Khoury (Spoofed Identity)",
+        "type": "suspect",
+        "evidenceId": "EV-02-06",
+        "x": 110,
+        "y": 270
+      }
+    ],
+    "starterNodeIds": [
+      "N-02-EXT",
+      "N-02-LAYLA",
+      "N-02-PORTAL"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-02-EXT",
+        "to": "N-02-LAYLA",
+        "description": "Delivered spoofed payroll phishing email & received form POST"
+      },
+      {
+        "from": "N-02-EXT",
+        "to": "N-02-SAMIR",
+        "description": "Impersonated CFO From address without compromising his mailbox"
+      },
+      {
+        "from": "N-02-IP47",
+        "to": "N-02-PORTAL",
+        "description": "Authenticated as l.hassan 3 minutes after phishing POST"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Use the Email Header Inspector",
+      "text": "Compare Return-Path, Reply-To, Message-ID, SPF, DKIM, and DMARC between EV-02-01 and the legitimate IT notice in EV-02-05."
+    },
+    {
+      "level": 2,
+      "title": "Check the CFO's Real Account",
+      "text": "EV-02-06 reveals whether Samir Khoury's mailbox actually sent any messages that morning."
+    },
+    {
+      "level": 3,
+      "title": "Look for Logging Blind Spots",
+      "text": "Read the bottom line of EV-02-02 carefully — does the legacy portal record which payroll files were viewed or exported?"
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "What happened in this incident?",
+      "options": [
+        {
+          "id": "a",
+          "text": "CFO Samir Khoury's mailbox was hijacked and used to send internal phishing links."
+        },
+        {
+          "id": "b",
+          "text": "An external spoofed phishing email impersonating the CFO bypassed delivery because DMARC was set to p=none; Layla submitted credentials on a lookalike site, enabling an external login to LEGACY-PAYROLL-01."
+        },
+        {
+          "id": "c",
+          "text": "The IT Service Desk maintenance email contained a phishing payload."
+        },
+        {
+          "id": "d",
+          "text": "No compromise occurred because Layla reported the email within 20 minutes."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "Why was the spoofed email able to reach Layla's inbox despite failing authentication checks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SPF and DKIM passed because the attacker used an internal IP address."
+        },
+        {
+          "id": "b",
+          "text": "Although SPF failed and DKIM was absent, the organization's DMARC policy was configured to p=none (monitor only), so the gateway still delivered the spoofed From header."
+        },
+        {
+          "id": "c",
+          "text": "Email headers cannot be inspected by receiving mail servers."
+        },
+        {
+          "id": "d",
+          "text": "Layla manually whitelisted payroll-verify-crescent.example."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the available evidence sufficient to confirm whether payroll records were downloaded during the 4-minute unauthorized session?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — the portal login proves all employee salaries were stolen."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — unauthorized account access is confirmed, but lack of page-view and export logging on LEGACY-PAYROLL-01 means data exposure cannot be confirmed or ruled out."
+        },
+        {
+          "id": "none",
+          "text": "No — there is no evidence of any unauthorized login."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties documented in the case evidence:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "LEGACY-PAYROLL-01 lacked granular view/export logging, so exact actions during the 4-minute session are unknown."
+        },
+        {
+          "id": "u2",
+          "text": "Whether the external actor reused the harvested password on other services is not yet confirmed from these logs alone."
+        },
+        {
+          "id": "u3",
+          "text": "Whether CFO Samir Khoury's email address appeared in the From header."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the highest-priority defensive improvements:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Reset l.hassan's credentials immediately, revoke active sessions, and enforce MFA on LEGACY-PAYROLL-01."
+        },
+        {
+          "id": "d2",
+          "text": "Transition DMARC from p=none to p=quarantine or p=reject after verifying legitimate senders."
+        },
+        {
+          "id": "d3",
+          "text": "Enable detailed audit logging for data views and exports on the payroll portal."
+        },
+        {
+          "id": "d4",
+          "text": "Delete the phishing email permanently without preserving headers or logs."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-02-01",
+      "EV-02-02",
+      "EV-02-03",
+      "EV-02-04",
+      "EV-02-06"
+    ],
+    "distractorEvidenceIds": [
+      "EV-02-07"
+    ],
+    "expectedTimelineOrder": [
+      "TL-02-01",
+      "TL-02-02",
+      "TL-02-03",
+      "TL-02-04"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-02-EXT",
+        "N-02-LAYLA"
+      ],
+      [
+        "N-02-EXT",
+        "N-02-SAMIR"
+      ],
+      [
+        "N-02-IP47",
+        "N-02-PORTAL"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "External Header Spoofing & Phishing Compromise of Legacy Payroll Account",
+    "walkthrough": [
+      "Inspecting EV-02-01 shows From: s.khoury@crescent-health.example, while Return-Path, Reply-To, and Message-ID belong to payroll-verify-crescent.example and SPF/DMARC failed.",
+      "CFO mailbox logs (EV-02-06) confirm zero outbound emails from Samir Khoury, ruling out CFO account compromise.",
+      "Proxy logs (EV-02-03) record Layla submitting a POST request at 09:24:19 UTC, followed 3 minutes later by an external password-only login from 198.51.100.47 on LEGACY-PAYROLL-01 (EV-02-02).",
+      "Because LEGACY-PAYROLL-01 did not log granular record views or exports, investigators must clearly document the uncertainty around potential payroll data viewing during the 4-minute session."
+    ],
+    "alternativeExplanationsConsidered": [
+      "Compromised CFO mailbox — ruled out by EV-02-06 and failed external SPF/Received chain.",
+      "Benign VPN access by Layla — contradicted by her statement and simultaneous HQ workstation session."
+    ],
+    "evidenceLimitations": [
+      "No page-view or export audit logs exist on LEGACY-PAYROLL-01.",
+      "Header fields such as Display Name and From can be forged and must be cross-checked with Received hops and authentication results."
+    ],
+    "learningRecommendations": [
+      "Always inspect Return-Path, Received hops, SPF, DKIM, and DMARC together rather than trusting the From display header.",
+      "Recognize when missing application logs limit impact assessment."
+    ]
+  }
+}

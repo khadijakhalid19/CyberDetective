@@ -1,0 +1,183 @@
+{
+  "algorithm": "SHA-256",
+  "generatedBy": "python/generate_evidence.py",
+  "fileCount": 22,
+  "files": [
+    {
+      "caseId": "case-01",
+      "fileId": "FILE-01-01",
+      "filename": "Q4_Port_Tariff_Strategy.txt",
+      "path": "data/evidence/case-01/Q4_Port_Tariff_Strategy.txt",
+      "sizeBytes": 469,
+      "sha256": "ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4"
+    },
+    {
+      "caseId": "case-01",
+      "fileId": "FILE-01-02",
+      "filename": "Recovered_USB_Tariff_Copy.txt",
+      "path": "data/evidence/case-01/Recovered_USB_Tariff_Copy.txt",
+      "sizeBytes": 469,
+      "sha256": "ab63d55abe31c174366e8445df053180e69ffe1295a06dbb2b27e47b98b4e3b4"
+    },
+    {
+      "caseId": "case-01",
+      "fileId": "FILE-01-03",
+      "filename": "Public_Port_Schedule.txt",
+      "path": "data/evidence/case-01/Public_Port_Schedule.txt",
+      "sizeBytes": 185,
+      "sha256": "d2694bdd2a5cbba9403de27ca8fad129ee1161d444168dae51098071a61bada3"
+    },
+    {
+      "caseId": "case-01",
+      "fileId": "EV-01-01",
+      "filename": "FIN_WS_014_Audit_Export.log",
+      "path": "data/evidence/case-01/FIN_WS_014_Audit_Export.log",
+      "sizeBytes": 1920,
+      "sha256": "df1aa50a8a910e44eacae728bb5b2c0a34b5356e736b31f0a889e26628984dbc"
+    },
+    {
+      "caseId": "case-02",
+      "fileId": "FILE-02-01",
+      "filename": "Suspicious_Payroll_Email.eml.txt",
+      "path": "data/evidence/case-02/Suspicious_Payroll_Email.eml.txt",
+      "sizeBytes": 1047,
+      "sha256": "d415bab7ea1bdf3a00df29416503483699fd1e834ffa3e0cc42ce541ee7edbf4"
+    },
+    {
+      "caseId": "case-02",
+      "fileId": "FILE-02-02",
+      "filename": "Legitimate_IT_Notice.eml.txt",
+      "path": "data/evidence/case-02/Legitimate_IT_Notice.eml.txt",
+      "sizeBytes": 819,
+      "sha256": "23093d06563a95e2d588a54c978e0e936ef4a6ab0d83c23fdcc2a53581b2672c"
+    },
+    {
+      "caseId": "case-03",
+      "fileId": "FILE-03-01",
+      "filename": "Grid_Simulation_Params.txt",
+      "path": "data/evidence/case-03/Grid_Simulation_Params.txt",
+      "sizeBytes": 204,
+      "sha256": "4e68b35a80a766e6dea715654399dcd65b06f79c10bc569b8075e64ef5a73f68"
+    },
+    {
+      "caseId": "case-03",
+      "fileId": "FILE-03-02",
+      "filename": "Midnight_Auth_Export.log",
+      "path": "data/evidence/case-03/Midnight_Auth_Export.log",
+      "sizeBytes": 1200,
+      "sha256": "21ab43a08a15c3435e400d91ffaa576b682999556647912fbe4b700bd159c649"
+    },
+    {
+      "caseId": "case-04",
+      "fileId": "FILE-04-01",
+      "filename": "Civic_Pavilion_Structural_Spec.txt",
+      "path": "data/evidence/case-04/Civic_Pavilion_Structural_Spec.txt",
+      "sizeBytes": 241,
+      "sha256": "b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f"
+    },
+    {
+      "caseId": "case-04",
+      "fileId": "FILE-04-02",
+      "filename": "Verbatim_Recovered_Spec.txt",
+      "path": "data/evidence/case-04/Verbatim_Recovered_Spec.txt",
+      "sizeBytes": 241,
+      "sha256": "b02686ecb3b60f8e830518465ebb8c3d758fbddbf82d8c72ec7a37b423d99f4f"
+    },
+    {
+      "caseId": "case-04",
+      "fileId": "FILE-04-03",
+      "filename": "Stone_Textures_Ref.txt",
+      "path": "data/evidence/case-04/Stone_Textures_Ref.txt",
+      "sizeBytes": 89,
+      "sha256": "eb32c5154cdb270fee9ba033554912ac0b9b2b9ea630142f72038224ace69a6f"
+    },
+    {
+      "caseId": "case-05",
+      "fileId": "FILE-05-01",
+      "filename": "Vendor_Bid_Evaluation_Archive.txt",
+      "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Archive.txt",
+      "sizeBytes": 345,
+      "sha256": "ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147"
+    },
+    {
+      "caseId": "case-05",
+      "fileId": "FILE-05-02",
+      "filename": "Vendor_Bid_Evaluation_Backup.txt",
+      "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Backup.txt",
+      "sizeBytes": 345,
+      "sha256": "ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147"
+    },
+    {
+      "caseId": "case-05",
+      "fileId": "FILE-05-03",
+      "filename": "Vendor_Bid_Evaluation_Submitted.txt",
+      "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Submitted.txt",
+      "sizeBytes": 345,
+      "sha256": "eef7defab769b97b3bad84aa3fd914b53b18df8eae072bd1006f53ed945c1bf0"
+    },
+    {
+      "caseId": "case-06",
+      "fileId": "FILE-06-01",
+      "filename": "Client_Portfolio_Tier1.csv",
+      "path": "data/evidence/case-06/Client_Portfolio_Tier1.csv",
+      "sizeBytes": 170,
+      "sha256": "fa6b1615fd9ea1e6455319e8800b170afc222f3e3dfe8e149edb520a5aefb41f"
+    },
+    {
+      "caseId": "case-06",
+      "fileId": "FILE-06-02",
+      "filename": "Portfolio_Template_Sample.csv",
+      "path": "data/evidence/case-06/Portfolio_Template_Sample.csv",
+      "sizeBytes": 87,
+      "sha256": "692fc0d02e2a959cfc75a7def769e5189e66e88035cc5b12a2fb8af4eacab5a5"
+    },
+    {
+      "caseId": "case-07",
+      "fileId": "FILE-07-01",
+      "filename": "BKP_OFFLINE_02_Manifest.txt",
+      "path": "data/evidence/case-07/BKP_OFFLINE_02_Manifest.txt",
+      "sizeBytes": 250,
+      "sha256": "e8088117394a06d27fea4abbe3f22dc1312bfad37353ba0d5c0944542750df25"
+    },
+    {
+      "caseId": "case-07",
+      "fileId": "FILE-07-02",
+      "filename": "README_RECOVERY_SIM.txt",
+      "path": "data/evidence/case-07/README_RECOVERY_SIM.txt",
+      "sizeBytes": 353,
+      "sha256": "231e0d6e44a7d5d7cdd82a6fe4e198bcecd0c95ec5390ea386b0d220bfc77178"
+    },
+    {
+      "caseId": "case-08",
+      "fileId": "FILE-08-01",
+      "filename": "Trial_B4_Formulation_Master.txt",
+      "path": "data/evidence/case-08/Trial_B4_Formulation_Master.txt",
+      "sizeBytes": 234,
+      "sha256": "b1ef97e283fba638586e5b3c734b17f7363ede09d6f38bba83a55b8c7380b7e9"
+    },
+    {
+      "caseId": "case-08",
+      "fileId": "FILE-08-02",
+      "filename": "Trial_B4_Formulation_Staging.txt",
+      "path": "data/evidence/case-08/Trial_B4_Formulation_Staging.txt",
+      "sizeBytes": 230,
+      "sha256": "74dd7fb611a830afe3c06e45f1fb5dc2d14050530c9e7d6b67b59d665baf3991"
+    },
+    {
+      "caseId": "case-08",
+      "fileId": "FILE-08-03",
+      "filename": "Lab_Calibration_Profile.txt",
+      "path": "data/evidence/case-08/Lab_Calibration_Profile.txt",
+      "sizeBytes": 112,
+      "sha256": "25d88b2ff467de6496ae1778ae434626b7efefaaf6fdb35ebf0cb1617468d3bb"
+    },
+    {
+      "caseId": "case-08",
+      "fileId": "EV-08-01",
+      "filename": "Supplier_Phish_Email.eml.txt",
+      "path": "data/evidence/case-08/Supplier_Phish_Email.eml.txt",
+      "sizeBytes": 906,
+      "sha256": "90ef28e173be0b97c47397fe478f3c7b7461f22922d34ffe429202354f68ff54"
+    }
+  ]
+}

@@ -1,0 +1,622 @@
+{
+  "id": "case-05",
+  "number": "05",
+  "title": "Altered Evidence",
+  "subtitle": "Document Integrity Verification, Metadata & Broken Chain of Custody",
+  "isTutorial": false,
+  "difficulty": "Intermediate",
+  "estimatedMinutes": 20,
+  "organization": {
+    "name": "Horizon Procurement Authority",
+    "domain": "horizon-procure.example",
+    "sector": "Public Procurement & Audit",
+    "fictionalNotice": "All procurement records, hashes, and custody chains are synthetic educational artifacts."
+  },
+  "timezone": "UTC",
+  "timezoneOffset": "+00:00",
+  "incidentDate": "2026-11-28",
+  "summary": "Two copies of a tender evaluation award document display conflicting winner scores, and one seized exhibit suffers a 4-hour chain-of-custody gap.",
+  "briefing": "Before finalizing Tender #HPA-2026-18, the Board Audit Committee noticed that the submitted evaluation report (Vendor_Bid_Evaluation_Submitted.txt) recommends Vendor Beta Logistics, whereas the Committee Chair recalls awarding the bid to Vendor Alpha Solutions. Use the File Integrity Laboratory (real SHA-256 hashing), Metadata Inspector, and Chain-of-Custody Viewer to prove whether the document was altered, identify the custody flaw in Exhibit EX-05-B, and determine how corroborating immutable backups affect evidentiary reliability.",
+  "learningTopics": [
+    "SHA-256 Cryptographic Hashing",
+    "File Integrity Verification",
+    "Document Metadata Analysis",
+    "Chain of Custody Gaps"
+  ],
+  "objectives": [
+    {
+      "id": "obj-05-1",
+      "text": "Compute real SHA-256 hashes of Archive, Backup, and Submitted files in the File Integrity Laboratory.",
+      "relatedEvidenceIds": [
+        "EV-05-01",
+        "EV-05-02"
+      ]
+    },
+    {
+      "id": "obj-05-2",
+      "text": "Compare original creation/modification metadata against the 13:00 UTC committee freeze timestamp.",
+      "relatedEvidenceIds": [
+        "EV-05-03"
+      ]
+    },
+    {
+      "id": "obj-05-3",
+      "text": "Inspect Exhibit EX-05-B in the Chain-of-Custody Viewer and identify the 4-hour undocumented gap.",
+      "relatedEvidenceIds": [
+        "EV-05-04"
+      ]
+    }
+  ],
+  "suspects": [
+    {
+      "id": "SUS-05-EMAD",
+      "name": "Emad Mansour",
+      "role": "Procurement Submissions Coordinator",
+      "account": "e.mansour",
+      "device": "PROC-WS-06",
+      "department": "Procurement Operations",
+      "background": "Responsible for uploading finalized committee reports to the Board Award Portal.",
+      "alibiOrContext": "Claims he uploaded the exact document the Chair emailed him and suggests a 'formatting glitch' changed the file."
+    },
+    {
+      "id": "SUS-05-SALMA",
+      "name": "Dr. Salma Al-Khatib",
+      "role": "Evaluation Committee Chair",
+      "account": "s.alkhatib",
+      "device": "PROC-WS-01",
+      "department": "Audit Committee",
+      "background": "Finalized the evaluation summary at 13:00 UTC and archived its SHA-256 manifest.",
+      "alibiOrContext": "States Vendor Alpha scored 91.5 and the committee never revised scores after 13:00 UTC."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-05-01",
+      "name": "Committee Archival Manifest & Original Report",
+      "type": "file_metadata",
+      "categoryLabel": "Integrity Manifest",
+      "acquiredAt": "2026-11-28T13:00:12+00:00",
+      "source": "PROC-SRV-01 Signed Manifest",
+      "description": "Original evaluation report frozen by committee at 13:00 UTC with recorded SHA-256 digest.",
+      "integrityStatus": "Verified (Matches WORM Backup)",
+      "content": "Filename: Vendor_Bid_Evaluation_Archive.txt\nRecorded Freeze SHA-256: ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147\nSize: 345 bytes\nRecommended Award at 13:00 UTC: Vendor Alpha Solutions (91.5 / 100).",
+      "sampleFile": {
+        "filename": "Vendor_Bid_Evaluation_Archive.txt",
+        "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Archive.txt",
+        "sha256": "ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147",
+        "sizeBytes": 345
+      },
+      "relevance": "key",
+      "relevanceNote": "Provides the authoritative baseline hash recorded at committee freeze time."
+    },
+    {
+      "id": "EV-05-02",
+      "name": "Immutable WORM Backup Copy & Submitted Report",
+      "type": "document",
+      "categoryLabel": "Document Pair",
+      "acquiredAt": "2026-11-28T16:10:00+00:00",
+      "source": "BKP-WORM-01 & Board Award Portal",
+      "description": "Contains both the write-once backup copy and the portal-submitted file for SHA-256 comparison.",
+      "integrityStatus": "Hash Discrepancy Detected — Verify in Lab",
+      "content": "Open the File Integrity Laboratory to compute and compare actual SHA-256 hashes for:\n1. Vendor_Bid_Evaluation_Archive.txt\n2. Vendor_Bid_Evaluation_Backup.txt\n3. Vendor_Bid_Evaluation_Submitted.txt\nObserve how even though the submitted file has nearly identical length, changing the scores completely transforms the SHA-256 digest (avalanche effect).",
+      "sampleFile": {
+        "filename": "Vendor_Bid_Evaluation_Submitted.txt",
+        "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Submitted.txt",
+        "sha256": "eef7defab769b97b3bad84aa3fd914b53b18df8eae072bd1006f53ed945c1bf0",
+        "sizeBytes": 345
+      },
+      "relevance": "key",
+      "relevanceNote": "Proves mathematically via SHA-256 that the submitted version differs from both the archive and immutable WORM backup."
+    },
+    {
+      "id": "EV-05-03",
+      "name": "Workstation File Modification & Portal Upload Audit",
+      "type": "file_access_record",
+      "categoryLabel": "File Access Record",
+      "acquiredAt": "2026-11-28T16:20:00+00:00",
+      "source": "PROC-WS-06 & Board Portal Audit Log",
+      "description": "File edit and upload trail showing changes made more than two hours after the 13:00 UTC freeze.",
+      "integrityStatus": "Verified",
+      "content": "2026-11-28T15:18:44+00:00 | MODIFY | User: e.mansour | Host: PROC-WS-06 | File: Vendor_Bid_Evaluation_Submitted.txt\n2026-11-28T15:24:10+00:00 | UPLOAD | User: e.mansour | Host: PROC-WS-06 | Target: Board Award Portal\nNote: e.mansour's workstation required smartcard unlock at 15:14:02 UTC.",
+      "relevance": "key",
+      "relevanceNote": "Shows the submitted copy was edited on PROC-WS-06 at 15:18 UTC under e.mansour before upload at 15:24 UTC."
+    },
+    {
+      "id": "EV-05-04",
+      "name": "Chain-of-Custody Log (Exhibit EX-05-B — Incomplete)",
+      "type": "chain_of_custody",
+      "categoryLabel": "Chain of Custody",
+      "acquiredAt": "2026-11-28T20:20:00+00:00",
+      "source": "Procurement Internal Audit Vault",
+      "description": "Custody log for Exhibit EX-05-B (USB copy of submitted file) containing an undocumented 4-hour 15-minute gap.",
+      "integrityStatus": "Incomplete Custody Record (Gap Detected)",
+      "content": "16:00:00 UTC — Junior Analyst J. Patel copied Vendor_Bid_Evaluation_Submitted.txt onto USB Exhibit EX-05-B.\n[MISSING RECORD: 16:00 UTC to 20:15 UTC — No custodian name, no tamper-evident seal ID, no storage location logged.]\n20:15:00 UTC — Vault Clerk R. Nabil received EX-05-B from an unsealed envelope left on the intake desk.",
+      "relevance": "key",
+      "relevanceNote": "Core Chain-of-Custody challenge: Exhibit EX-05-B's custody chain is compromised, reducing its standalone legal admissibility — so investigators must rely on the verified portal audit log and immutable WORM backup."
+    },
+    {
+      "id": "EV-05-05",
+      "name": "Routine Printer Paper Reorder Invoice",
+      "type": "document",
+      "categoryLabel": "Administrative Record",
+      "acquiredAt": "2026-11-28T16:30:00+00:00",
+      "source": "Office Administration",
+      "description": "Unrelated office supplies invoice from 27 Nov 2026.",
+      "integrityStatus": "Verified",
+      "content": "Invoice #SUP-4410: 20 boxes of A4 paper delivered to Procurement Reception.",
+      "relevance": "distractor",
+      "relevanceNote": "Plausible administrative clutter unrelated to Tender #HPA-2026-18."
+    }
+  ],
+  "forensicToolsData": {
+    "logs": [
+      {
+        "id": "LOG-05-01",
+        "timestamp": "2026-11-28T13:00:12+00:00",
+        "user": "s.alkhatib",
+        "device": "PROC-SRV-01",
+        "eventType": "File Finalize",
+        "outcome": "Success",
+        "details": "Committee froze Vendor_Bid_Evaluation_Archive.txt and logged SHA-256 manifest (ea4c48926d9354dc...).",
+        "sourceEvidenceId": "EV-05-01"
+      },
+      {
+        "id": "LOG-05-02",
+        "timestamp": "2026-11-28T13:05:00+00:00",
+        "user": "svc_immutable_bkp",
+        "device": "BKP-WORM-01",
+        "eventType": "Immutable Backup",
+        "outcome": "Success",
+        "details": "Write-Once-Read-Many snapshot captured Vendor_Bid_Evaluation_Backup.txt.",
+        "sourceEvidenceId": "EV-05-02"
+      },
+      {
+        "id": "LOG-05-03",
+        "timestamp": "2026-11-28T15:18:44+00:00",
+        "user": "e.mansour",
+        "device": "PROC-WS-06",
+        "eventType": "File Modify",
+        "outcome": "Success",
+        "details": "Edited local submission copy Vendor_Bid_Evaluation_Submitted.txt (bytes changed from 332 to 332, score values altered).",
+        "sourceEvidenceId": "EV-05-03"
+      },
+      {
+        "id": "LOG-05-04",
+        "timestamp": "2026-11-28T15:24:10+00:00",
+        "user": "e.mansour",
+        "device": "PROC-WS-06",
+        "eventType": "Portal Upload",
+        "outcome": "Success",
+        "details": "Uploaded Vendor_Bid_Evaluation_Submitted.txt to Board Award Portal.",
+        "sourceEvidenceId": "EV-05-03"
+      },
+      {
+        "id": "LOG-05-05",
+        "timestamp": "2026-11-28T16:00:00+00:00",
+        "user": "j.analyst",
+        "device": "PROC-WS-06",
+        "eventType": "Evidence Collection",
+        "outcome": "Warning",
+        "details": "Exhibit EX-05-B (USB copy of submitted file) collected; subsequent 4h15m transfer to vault lacks custodian handover entry.",
+        "sourceEvidenceId": "EV-05-04"
+      }
+    ],
+    "metadataRecords": [
+      {
+        "id": "META-05-01",
+        "sourceEvidenceId": "EV-05-01",
+        "filename": "Vendor_Bid_Evaluation_Archive.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Evaluation Report (.txt)",
+          "fileSizeBytes": 345,
+          "createdAt": "2026-11-28T11:45:00+00:00",
+          "modifiedAt": "2026-11-28T13:00:12+00:00",
+          "sourceLocation": "\\\\PROC-SRV-01\\Archive\\Tender-18\\Vendor_Bid_Evaluation_Archive.txt",
+          "author": "Dr. Salma Al-Khatib (s.alkhatib)",
+          "lastModifiedBy": "Dr. Salma Al-Khatib (s.alkhatib)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Hashed at committee freeze time",
+          "analystObservation": "Matches WORM immutable backup hash identically.",
+          "isFictionalAnnotation": true
+        }
+      },
+      {
+        "id": "META-05-02",
+        "sourceEvidenceId": "EV-05-03",
+        "filename": "Vendor_Bid_Evaluation_Submitted.txt",
+        "originalMetadata": {
+          "fileType": "Plain Text Evaluation Report (.txt)",
+          "fileSizeBytes": 345,
+          "createdAt": "2026-11-28T15:15:20+00:00",
+          "modifiedAt": "2026-11-28T15:18:44+00:00",
+          "sourceLocation": "Board Award Portal / Upload #9941",
+          "author": "Dr. Salma Al-Khatib (copied template)",
+          "lastModifiedBy": "Emad Mansour (e.mansour)"
+        },
+        "caseAnnotations": {
+          "collectionMethod": "Exported directly from Board Award Portal server (verified chain)",
+          "analystObservation": "LastModifiedBy is e.mansour at 15:18:44 UTC, 2h18m after committee freeze.",
+          "isFictionalAnnotation": true
+        }
+      }
+    ],
+    "emails": [],
+    "sampleFiles": [
+      {
+        "id": "FILE-05-01",
+        "label": "Frozen Committee Archive: Vendor_Bid_Evaluation_Archive.txt",
+        "filename": "Vendor_Bid_Evaluation_Archive.txt",
+        "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Archive.txt",
+        "sourceEvidenceId": "EV-05-01",
+        "expectedSha256": "ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147",
+        "sizeBytes": 345,
+        "description": "Original evaluation summary archived at 13:00 UTC."
+      },
+      {
+        "id": "FILE-05-02",
+        "label": "Immutable WORM Backup: Vendor_Bid_Evaluation_Backup.txt",
+        "filename": "Vendor_Bid_Evaluation_Backup.txt",
+        "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Backup.txt",
+        "sourceEvidenceId": "EV-05-02",
+        "expectedSha256": "ea4c48926d9354dc6eec5a7bacea497cd8b87d898a21fc79f681bdb45d697147",
+        "sizeBytes": 345,
+        "description": "Write-once backup snapshot captured at 13:05 UTC."
+      },
+      {
+        "id": "FILE-05-03",
+        "label": "Portal Submitted Version: Vendor_Bid_Evaluation_Submitted.txt",
+        "filename": "Vendor_Bid_Evaluation_Submitted.txt",
+        "path": "data/evidence/case-05/Vendor_Bid_Evaluation_Submitted.txt",
+        "sourceEvidenceId": "EV-05-02",
+        "expectedSha256": "eef7defab769b97b3bad84aa3fd914b53b18df8eae072bd1006f53ed945c1bf0",
+        "sizeBytes": 345,
+        "description": "Altered file uploaded to the Board Award Portal at 15:24 UTC."
+      }
+    ],
+    "chainOfCustody": [
+      {
+        "exhibitId": "EX-05-A",
+        "evidenceId": "EV-05-01",
+        "itemDescription": "Immutable WORM Backup & Portal Server Direct Export",
+        "hasCustodyGap": false,
+        "gapExplanation": "Continuous signed chain of custody with immediate SHA-256 verification.",
+        "entries": [
+          {
+            "timestamp": "2026-11-28T16:10:00+00:00",
+            "action": "Acquired from WORM & Portal",
+            "fromCustodian": "BKP-WORM-01 / Board Portal",
+            "toCustodian": "Lead Forensic Auditor M. Al-Jaber",
+            "location": "Horizon Audit Server Room",
+            "sealOrHash": "ea4c48926d9354dc...",
+            "notes": "Read-only server export; SHA-256 digests recorded at collection."
+          },
+          {
+            "timestamp": "2026-11-28T16:35:00+00:00",
+            "action": "Logged into Evidence Vault",
+            "fromCustodian": "Lead Forensic Auditor M. Al-Jaber",
+            "toCustodian": "Vault Clerk R. Nabil",
+            "location": "Evidence Vault #02",
+            "sealOrHash": "Seal #HPA-7714 / Hash Re-Verified",
+            "notes": "Dual signature verified; unbroken custody."
+          }
+        ]
+      },
+      {
+        "exhibitId": "EX-05-B",
+        "evidenceId": "EV-05-04",
+        "itemDescription": "USB Copy of Submitted Report Collected from PROC-WS-06",
+        "hasCustodyGap": true,
+        "gapExplanation": "CRITICAL CUSTODY GAP (4 hours 15 minutes): Between 16:00 UTC and 20:15 UTC, Exhibit EX-05-B had no documented custodian, no tamper-evident seal, and no acquisition hash before being left in an unsealed envelope. In formal proceedings, opposing counsel could challenge EX-05-B's integrity; investigators must disclose this defect and rely on properly preserved primary sources (EX-05-A).",
+        "entries": [
+          {
+            "timestamp": "2026-11-28T16:00:00+00:00",
+            "action": "Copied to USB",
+            "fromCustodian": "PROC-WS-06",
+            "toCustodian": "Junior Analyst J. Patel",
+            "location": "Procurement Floor 2",
+            "sealOrHash": "NOT RECORDED (Omission)",
+            "notes": "No SHA-256 hash logged at collection; no tamper bag used."
+          },
+          {
+            "timestamp": "2026-11-28T20:15:00+00:00",
+            "action": "Found at Vault Intake",
+            "fromCustodian": "UNKNOWN (Unsealed desk envelope)",
+            "toCustodian": "Vault Clerk R. Nabil",
+            "location": "Evidence Vault #02",
+            "sealOrHash": "UNSEALED — 4h15m Unaccounted Gap",
+            "notes": "Missing transfer signature from J. Patel; integrity during 16:00–20:15 cannot be attested."
+          }
+        ]
+      }
+    ]
+  },
+  "timelineCandidates": [
+    {
+      "id": "TL-05-01",
+      "timestamp": "2026-11-28T13:00:12+00:00",
+      "label": "Committee freezes Vendor_Bid_Evaluation_Archive.txt and records SHA-256",
+      "sourceEvidenceId": "EV-05-01",
+      "isKeyEvent": true,
+      "explanation": "Original unmodified baseline."
+    },
+    {
+      "id": "TL-05-02",
+      "timestamp": "2026-11-28T13:05:00+00:00",
+      "label": "Immutable WORM backup captures identical Vendor_Bid_Evaluation_Backup.txt",
+      "sourceEvidenceId": "EV-05-02",
+      "isKeyEvent": true,
+      "explanation": "Corroborating immutable copy."
+    },
+    {
+      "id": "TL-05-03",
+      "timestamp": "2026-11-28T15:18:44+00:00",
+      "label": "Vendor_Bid_Evaluation_Submitted.txt modified on PROC-WS-06 under e.mansour",
+      "sourceEvidenceId": "EV-05-03",
+      "isKeyEvent": true,
+      "explanation": "Post-freeze unauthorized alteration."
+    },
+    {
+      "id": "TL-05-04",
+      "timestamp": "2026-11-28T15:24:10+00:00",
+      "label": "Altered evaluation report uploaded to Board Award Portal",
+      "sourceEvidenceId": "EV-05-03",
+      "isKeyEvent": true,
+      "explanation": "Submission of modified scores."
+    },
+    {
+      "id": "TL-05-05",
+      "timestamp": "2026-11-28T16:00:00+00:00",
+      "label": "Exhibit EX-05-B collected without hash/seal, starting a 4h15m custody gap",
+      "sourceEvidenceId": "EV-05-04",
+      "isKeyEvent": true,
+      "explanation": "Evidentiary handling failure that must be disclosed."
+    }
+  ],
+  "boardConfig": {
+    "availableNodes": [
+      {
+        "id": "N-05-ARCH",
+        "label": "Archive & WORM Backup (Matching SHA-256)",
+        "type": "document",
+        "evidenceId": "EV-05-01",
+        "x": 110,
+        "y": 100
+      },
+      {
+        "id": "N-05-EMAD",
+        "label": "Emad Mansour (PROC-WS-06)",
+        "type": "suspect",
+        "evidenceId": "EV-05-03",
+        "x": 380,
+        "y": 100
+      },
+      {
+        "id": "N-05-SUB",
+        "label": "Submitted Report (Different SHA-256)",
+        "type": "document",
+        "evidenceId": "EV-05-02",
+        "x": 640,
+        "y": 100
+      },
+      {
+        "id": "N-05-COC",
+        "label": "Exhibit EX-05-B (4h15m Custody Gap)",
+        "type": "evidence",
+        "evidenceId": "EV-05-04",
+        "x": 380,
+        "y": 280
+      }
+    ],
+    "starterNodeIds": [
+      "N-05-ARCH",
+      "N-05-SUB",
+      "N-05-COC"
+    ],
+    "expectedLinks": [
+      {
+        "from": "N-05-EMAD",
+        "to": "N-05-SUB",
+        "description": "Modified at 15:18 UTC and uploaded to Board Portal"
+      },
+      {
+        "from": "N-05-ARCH",
+        "to": "N-05-SUB",
+        "description": "SHA-256 mismatch proves scores changed after 13:00 freeze"
+      },
+      {
+        "from": "N-05-SUB",
+        "to": "N-05-COC",
+        "description": "Secondary USB copy EX-05-B suffers undocumented 4h15m custody gap"
+      }
+    ]
+  },
+  "hints": [
+    {
+      "level": 1,
+      "title": "Hash All Three Files in the Integrity Lab",
+      "text": "Open the File Integrity Laboratory and calculate SHA-256 hashes for Archive, Backup, and Submitted files to see which two match."
+    },
+    {
+      "level": 2,
+      "title": "Inspect Metadata LastModifiedBy",
+      "text": "Use the Metadata Inspector to compare modification time and LastModifiedBy against the 13:00 UTC committee freeze."
+    },
+    {
+      "level": 3,
+      "title": "Inspect Exhibit EX-05-B Custody",
+      "text": "Open the Chain-of-Custody Viewer and look at the gap between 16:00 UTC and 20:15 UTC on EX-05-B."
+    }
+  ],
+  "submissionQuestions": {
+    "whatHappened": {
+      "prompt": "What do the SHA-256 hashes, metadata, and audit logs demonstrate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A harmless formatting glitch occurred, leaving all SHA-256 hashes identical."
+        },
+        {
+          "id": "b",
+          "text": "Vendor_Bid_Evaluation_Submitted.txt was altered at 15:18 UTC under e.mansour after the 13:00 UTC freeze, reversing the winning vendor from Alpha to Beta — proven by SHA-256 comparison against the Archive and immutable WORM Backup."
+        },
+        {
+          "id": "c",
+          "text": "Dr. Salma Al-Khatib altered the archive file after 16:00 UTC."
+        },
+        {
+          "id": "d",
+          "text": "Because Exhibit EX-05-B had a custody gap, there is zero proof the document changed."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "plausibleExplanation": {
+      "prompt": "How does the 4h15m chain-of-custody gap on Exhibit EX-05-B impact the investigation?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It should be hidden from the final report so the case looks stronger."
+        },
+        {
+          "id": "b",
+          "text": "It weakens or invalidates Exhibit EX-05-B as standalone court evidence, so investigators must transparently report the handling error and rely on properly preserved primary artifacts (EX-05-A: WORM backup, manifest, and portal audit logs)."
+        },
+        {
+          "id": "c",
+          "text": "Chain of custody does not matter as long as SHA-256 exists somewhere."
+        },
+        {
+          "id": "d",
+          "text": "It proves the Vault Clerk altered the evaluation scores."
+        }
+      ],
+      "correctOptionId": "b"
+    },
+    "evidenceSufficiency": {
+      "prompt": "Is the available evidence sufficient to prove document alteration and establish motive?",
+      "options": [
+        {
+          "id": "full",
+          "text": "Yes — it proves both alteration and financial bribery by Vendor Beta."
+        },
+        {
+          "id": "partial",
+          "text": "Partially — SHA-256 and server logs strongly prove post-freeze document alteration via e.mansour's account, while motive or any external collusion with Vendor Beta is NOT proven and EX-05-B's custody gap must be disclosed."
+        },
+        {
+          "id": "none",
+          "text": "No — no document alteration can be proven."
+        }
+      ],
+      "correctOptionId": "partial"
+    },
+    "uncertainties": {
+      "prompt": "Select all remaining uncertainties and evidentiary caveats:",
+      "options": [
+        {
+          "id": "u1",
+          "text": "Exhibit EX-05-B has an undocumented 4h15m custody gap and missing collection hash, limiting its evidentiary admissibility."
+        },
+        {
+          "id": "u2",
+          "text": "Motive (whether bribery, personal bias, or external coercion involving Vendor Beta) is not proven by technical file logs."
+        },
+        {
+          "id": "u3",
+          "text": "Whether the Archive and WORM Backup files share the same SHA-256 hash."
+        }
+      ],
+      "correctOptionIds": [
+        "u1",
+        "u2"
+      ]
+    },
+    "defensiveActions": {
+      "prompt": "Select the highest-priority corrective and preventive measures:",
+      "options": [
+        {
+          "id": "d1",
+          "text": "Require cryptographic digital signatures and automated SHA-256 verification on Board Award Portal uploads."
+        },
+        {
+          "id": "d2",
+          "text": "Enforce strict chain-of-custody SOPs requiring collection hashing, tamper-evident bags, and dual-signed handovers."
+        },
+        {
+          "id": "d3",
+          "text": "Implement separation of duties so the uploader cannot edit frozen committee evaluation files."
+        },
+        {
+          "id": "d4",
+          "text": "Omit the EX-05-B custody gap from the audit report to simplify proceedings."
+        }
+      ],
+      "correctOptionIds": [
+        "d1",
+        "d2",
+        "d3"
+      ]
+    }
+  },
+  "scoring": {
+    "maxScore": 100,
+    "rubric": {
+      "evidenceIdentification": 25,
+      "timelineReconstruction": 25,
+      "evidenceCorrelation": 20,
+      "investigationConclusions": 20,
+      "defensiveRecommendations": 10
+    },
+    "keyEvidenceIds": [
+      "EV-05-01",
+      "EV-05-02",
+      "EV-05-03",
+      "EV-05-04"
+    ],
+    "distractorEvidenceIds": [
+      "EV-05-05"
+    ],
+    "expectedTimelineOrder": [
+      "TL-05-01",
+      "TL-05-02",
+      "TL-05-03",
+      "TL-05-04",
+      "TL-05-05"
+    ],
+    "expectedBoardPairs": [
+      [
+        "N-05-EMAD",
+        "N-05-SUB"
+      ],
+      [
+        "N-05-ARCH",
+        "N-05-SUB"
+      ],
+      [
+        "N-05-SUB",
+        "N-05-COC"
+      ]
+    ]
+  },
+  "solution": {
+    "headline": "Cryptographically Proven Post-Freeze Alteration With Disclosed Custody Defect on Secondary Exhibit",
+    "walkthrough": [
+      "Live SHA-256 hashing in the File Integrity Laboratory proves Vendor_Bid_Evaluation_Archive.txt and Vendor_Bid_Evaluation_Backup.txt produce identical digests, while Vendor_Bid_Evaluation_Submitted.txt produces a completely different digest.",
+      "Metadata and server logs (EV-05-03) confirm e.mansour modified the submitted copy at 15:18:44 UTC — over two hours after the 13:00 UTC committee freeze — and uploaded it at 15:24:10 UTC.",
+      "Chain-of-Custody review exposes a 4h15m undocumented gap and missing collection hash on USB Exhibit EX-05-B. Ethically and forensically, investigators must disclose this defect and base findings on properly preserved primary sources (EX-05-A)."
+    ],
+    "alternativeExplanationsConsidered": [
+      "'Formatting glitch' claimed by e.mansour — disproved because specific numerical scores and the award recommendation text were rewritten.",
+      "Alleged bribery by Vendor Beta — unproven speculation beyond the technical record."
+    ],
+    "evidenceLimitations": [
+      "Exhibit EX-05-B cannot stand alone due to the 4h15m custody gap.",
+      "Technical logs prove alteration, not motive or external conspiracy."
+    ],
+    "learningRecommendations": [
+      "Even a single-character change triggers the SHA-256 avalanche effect, making unauthorized tampering detectable.",
+      "Never conceal chain-of-custody errors; transparency preserves forensic credibility."
+    ]
+  }
+}
